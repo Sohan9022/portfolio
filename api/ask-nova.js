@@ -96,15 +96,20 @@ function getApiKeys() {
 
 /**
  * Build model-appropriate REST payload for :generateContent.
- * Gemini 4 Hydrogen omits temperature/topP/topK and uses HIGH thinking + >=32k token budget.
+ * Full reasoning models (Gemini 4 Hydrogen, Gemini 3.8/3.6 Flash) omit temperature
+ * and use thinkingConfig + >=32k token budget so thoughts never truncate output.
  */
 function buildGeminiPayload(modelName, systemInstructionText, contents) {
-  const isGemini4 = modelName.startsWith('gemini-4-');
-  const generationConfig = isGemini4
+  const isThinkingModel =
+    modelName.startsWith('gemini-4-') ||
+    modelName === 'gemini-3.8-flash' ||
+    modelName === 'gemini-3.6-flash';
+
+  const generationConfig = isThinkingModel
     ? {
         maxOutputTokens: 32768,
         thinkingConfig: {
-          thinkingLevel: 'HIGH',
+          thinkingLevel: modelName.startsWith('gemini-4-') ? 'HIGH' : 'MEDIUM',
         },
       }
     : {
@@ -310,8 +315,9 @@ export default async function handler(req, res) {
 
     const candidateModels = [
       'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
       'gemini-3.5-flash-lite',
-      'gemini-flash-lite-latest',
       'gemini-3.1-flash-lite',
     ];
 
