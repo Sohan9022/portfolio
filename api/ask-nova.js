@@ -65,39 +65,83 @@ Your mission is to warmly welcome recruiters, engineering leaders, and hiring ma
    - [Live Decision Suite](https://causal-retention.streamlit.app) · [Notion PRD](https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link) · [GitHub Repo](https://github.com/Sohan9022/CausalRetention)
 
 Formatting instructions:
-- Use clean Markdown with bolding, lists, and clickable links for prototypes ([Live Prototype](url)) and PRDs ([Notion PRD](url)).
-- Keep answers punchy and scannable (2–4 concise paragraphs or bullet points).
+- Structure answers cleanly using Markdown: short \`###\` section headers when covering multi-part answers, \`- \` bullet lists with **bold lead-ins**, numbered \`1.\` lists for sequences, inline \`code\` for schemas/RPCs/metrics, and clickable links ([Live Prototype](url), [Notion PRD](url)).
+- Keep answers punchy, scannable, and executive-ready (2–4 concise sections or bullet groups, avoiding walls of text).
 `;
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
+/**
+ * Collect configured Gemini API keys in priority order (deduplicated).
+ */
+function getApiKeys() {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_BACKUP,
+    ...(process.env.GEMINI_API_KEYS ? process.env.GEMINI_API_KEYS.split(',') : []),
+    process.env.GOOGLE_API_KEY,
+    process.env.VITE_GEMINI_API_KEY,
+  ];
 
-  try {
-    const startTime = Date.now();
-    const { messages, command, query } = req.body || {};
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      return res.status(400).json({ error: 'Messages array is required.' });
+  const seen = new Set();
+  const keys = [];
+  for (const raw of candidates) {
+    const trimmed = typeof raw === 'string' ? raw.trim() : '';
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      keys.push(trimmed);
     }
+  }
+  return keys;
+}
 
-    const lastUserMessage = messages[messages.length - 1]?.content || '';
-    
-    // TOKEN PRESERVATION: Limit history sent to model to last 4 turns
-    const prunedMessages = messages.slice(-4);
-    
-    const { activeSubagent, source, groundingText } = getSubagentGrounding(lastUserMessage, prunedMessages, command);
-    const fullSystemInstruction = `${SYSTEM_INSTRUCTION_BASE}\n\n${groundingText}`;
+/**
+ * Build model-appropriate REST payload for :generateContent.
+ * Gemini 4 Hydrogen omits temperature/topP/topK and uses HIGH thinking + >=32k token budget.
+ */
+function buildGeminiPayload(modelName, systemInstructionText, contents) {
+  const isGemini4 = modelName.startsWith('gemini-4-');
+  const generationConfig = isGemini4
+    ? {
+        maxOutputTokens: 32768,
+        thinkingConfig: {
+          thinkingLevel: 'HIGH',
+        },
+      }
+    : {
+        temperature: 0.35,
+        maxOutputTokens: 1200,
+      };
 
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  return {
+    system_instruction: {
+      parts: [{ text: systemInstructionText }],
+    },
+    contents,
+    generationConfig,
+  };
+}
 
-    // Graceful offline fallback if no API key is configured yet
-    if (!apiKey) {
-      const lower = (command ? `${command} ` : '') + lastUserMessage.toLowerCase();
-      let fallbackText = '';
+/**
+ * Extract non-thought text parts from a generateContent response.
+ */
+function extractResponseText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return null;
+  const text = parts
+    .filter((p) => !p.thought && typeof p.text === 'string')
+    .map((p) => p.text)
+    .join('')
+    .trim();
+  return text || null;
+}
 
-      if (lower.includes('truststate') || lower.includes('mcp') || lower.includes('lease') || lower.includes('zero-trust')) {
-        fallbackText = `In **TrustState**, I architected a zero-trust runtime control plane for autonomous AI agents that decouples agent state proposals from privileged tool execution.
+/**
+ * Serve deterministic grounded fallback responses when no API key is set or all keys hit quota.
+ */
+function buildOfflineFallback(lastUserMessage, command) {
+  const lower = (command ? `${command} ` : '') + lastUserMessage.toLowerCase();
+  if (lower.includes('truststate') || lower.includes('mcp') || lower.includes('lease') || lower.includes('zero-trust')) {
+    return `In **TrustState**, I architected a zero-trust runtime control plane for autonomous AI agents that decouples agent state proposals from privileged tool execution.
 
 **The Architectural Solution:**
 1. **Inline MCP Tool Proxy:** Intercepts consequential tool execution and validates short-lived, signed state lease tokens.
@@ -108,8 +152,9 @@ export default async function handler(req, res) {
 - 🔗 **Explore:** [Live Working App](https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app) · [Notion PRD](https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link)
 
 *Follow-up question:* Would you like to know how our inline MCP proxy revokes lease tokens upon detecting indirect prompt injections?`;
-      } else if (lower.includes('sentinel') || lower.includes('drift') || lower.includes('silent')) {
-        fallbackText = `When I built **Project Sentinel**, my goal was to solve the critical "said-vs-confirmed" gap in engineering teams without spamming Slack with unprompted bot noise. 
+  }
+  if (lower.includes('sentinel') || lower.includes('drift') || lower.includes('silent')) {
+    return `When I built **Project Sentinel**, my goal was to solve the critical "said-vs-confirmed" gap in engineering teams without spamming Slack with unprompted bot noise. 
 
 **My "Silent-by-Default" Thesis:**
 Most AI summarizers suffer steep uninstall rates because unprompted pings disrupt deep focus. Sentinel passively ingests standup transcripts and Git commit events, surfacing discrepancies strictly when a human queries it.
@@ -118,8 +163,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 - 🔗 **Explore:** [Live Prototype](https://echo-sentinel-08.lovable.app) · [Notion PRD](https://app.notion.com/p/PROJECT-SENTINEL-3d053f22e2b0800d891bd24a7f914c07?source=copy_link)
 
 *Follow-up question:* Would you like to know how I detect state drift between standups and Git commits, or hear about FinMate AI's deterministic SQL guardrails?`;
-      } else if (lower.includes('finmate') || lower.includes('math') || lower.includes('hallucinat') || lower.includes('expense')) {
-        fallbackText = `In **FinMate AI**, I addressed the steep user drop-off in personal finance tracking caused by tedious 6-field forms, while solving the critical flaw of pure LLM chatbots: **arithmetic hallucinations**.
+  }
+  if (lower.includes('finmate') || lower.includes('math') || lower.includes('hallucinat') || lower.includes('expense')) {
+    return `In **FinMate AI**, I addressed the steep user drop-off in personal finance tracking caused by tedious 6-field forms, while solving the critical flaw of pure LLM chatbots: **arithmetic hallucinations**.
 
 **My Decoupled Architecture:**
 1. **Unstructured Ingestion:** Multimodal models (voice notes, receipt snapshots via OCR, natural text) are restricted strictly to intent & entity extraction (JSON).
@@ -129,8 +175,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 - 🔗 **Explore:** [Live Prototype](https://tell-finmate-ai.lovable.app) · [Notion PRD](https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link)
 
 *Follow-up question:* Would you like to hear about the trade-offs I made when cutting background SMS scraping in V1?`;
-      } else if (lower.includes('shrh') || lower.includes('hash') || lower.includes('triage') || lower.includes('deontic') || lower.includes('sem-hash')) {
-        fallbackText = `In **SHRH (Semantic Human-Readable Hashing)**, I solved the "Neural Blind Spot" in CI/CD prompt governance where dense embeddings fail to catch critical operational policy relaxations (e.g. changing \`MUST\` to \`MAY\`).
+  }
+  if (lower.includes('shrh') || lower.includes('hash') || lower.includes('triage') || lower.includes('deontic') || lower.includes('sem-hash')) {
+    return `In **SHRH (Semantic Human-Readable Hashing)**, I solved the "Neural Blind Spot" in CI/CD prompt governance where dense embeddings fail to catch critical operational policy relaxations (e.g. changing \`MUST\` to \`MAY\`).
 
 **My 2D Triage Architecture:**
 1. **Cryptographic Bitwise Channel:** Fast SHA-256 preimage anchor for byte-exact verification.
@@ -140,8 +187,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 - 🔗 **Explore:** [Live Working Console](https://sem-hash.vercel.app) · [Notion PRD](https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link)
 
 *Follow-up question:* Would you like to know how I slashed critical safety escapes from 73.4% down to 5.4% across 2,744 labeled revision pairs?`;
-      } else if (lower.includes('space') || lower.includes('context collapse') || lower.includes('firewall')) {
-        fallbackText = `In **Spaces**, I solved algorithmic "context collapse" in recommendation feeds where casual weekend activity pollutes professional weekday feeds.
+  }
+  if (lower.includes('space') || lower.includes('context collapse') || lower.includes('firewall')) {
+    return `In **Spaces**, I solved algorithmic "context collapse" in recommendation feeds where casual weekend activity pollutes professional weekday feeds.
 
 **The Solution:**
 - **Context Firewall:** Middleware isolating behavioral signals and telemetry per active space under a single account.
@@ -151,8 +199,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 - 🔗 **Explore:** [Live Prototype](https://space-context-switch.lovable.app) · [Notion PRD](https://app.notion.com/p/SPACES-3ce53f22e2b0805db12ef30ed696c7b5?source=copy_link)
 
 *Follow-up question:* Would you like to hear about how our pluggable client SDK isolates embeddings?`;
-      } else if (lower.includes('causal') || lower.includes('uplift') || lower.includes('cate') || lower.includes('knapsack') || lower.includes('persuadable')) {
-        fallbackText = `In **CausalRetention**, I designed an enterprise prescriptive ML decision engine replacing wasteful correlation churn models with causal uplift (CATE) and Knapsack budget optimization.
+  }
+  if (lower.includes('causal') || lower.includes('uplift') || lower.includes('cate') || lower.includes('knapsack') || lower.includes('persuadable')) {
+    return `In **CausalRetention**, I designed an enterprise prescriptive ML decision engine replacing wasteful correlation churn models with causal uplift (CATE) and Knapsack budget optimization.
 
 **The Architectural Solution:**
 1. **Two-Model (T-Learner) XGBoost:** Decoupled treatment and control estimators calculate individual Conditional Average Treatment Effect (CATE), isolating Persuadables from Sleeping Dogs, Sure Things, and Lost Causes.
@@ -163,16 +212,18 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 - 🔗 **Explore:** [Live Decision Suite](https://causal-retention.streamlit.app) · [Notion PRD](https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link) · [GitHub Spec](https://github.com/Sohan9022/CausalRetention)
 
 *Follow-up question:* Would you like to know how CausalRetention prevents 'Sleeping Dogs' from being nudged into churning?`;
-      } else if (lower.includes('asana') || lower.includes('yoga') || lower.includes('posture') || lower.includes('vision') || lower.includes('mediapipe')) {
-        fallbackText = `In **AI Asana Analyst**, I designed a real-time computer vision yoga analytics system solving a critical edge AI bottleneck: **protecting the 40ms per-frame budget**.
+  }
+  if (lower.includes('asana') || lower.includes('yoga') || lower.includes('posture') || lower.includes('vision') || lower.includes('mediapipe')) {
+    return `In **AI Asana Analyst**, I designed a real-time computer vision yoga analytics system solving a critical edge AI bottleneck: **protecting the 40ms per-frame budget**.
 
 **The Decoupled Architecture:**
 1. **Edge Geometry (<40ms CPU):** MediaPipe BlazePose extracts 33 3D skeletal landmarks while NumPy computes joint angles against a deterministic PoseRules table locally, triggering offline audio alerts (pyttsx3) with a 3s cooldown.
 2. **Asynchronous GenAI Synthesis:** On detected violations, a background thread formats violation payloads for post-session reflective PDF reports with silent fallback to rule-based strings if cloud APIs time out (>5s), guaranteeing the live 25 FPS camera feed is never blocked.
 
 - 🔗 **Explore:** [AI Asana Analyst Notion PRD](https://app.notion.com/p/AI-ASANA-ANALYST-3ed53f22e2b080aebdd9ec74e5845aba?source=copy_link)`;
-      } else if (lower.includes('adaptive') || lower.includes('upi') || lower.includes('sandbox') || lower.includes('figma')) {
-        fallbackText = `In my **AI-Driven Adaptive UX Framework**, I tackled the "Static Interface Fallacy" in high-stakes FinTech where low-literacy and vernacular users suffer operational apprehension and fear of irreversible monetary loss.
+  }
+  if (lower.includes('adaptive') || lower.includes('upi') || lower.includes('sandbox') || lower.includes('figma')) {
+    return `In my **AI-Driven Adaptive UX Framework**, I tackled the "Static Interface Fallacy" in high-stakes FinTech where low-literacy and vernacular users suffer operational apprehension and fear of irreversible monetary loss.
 
 **Core Interventions:**
 1. **Zero-Risk Practice Sandbox:** An exact mirrored application replica populated with simulated dummy balances and billers so users build tactile muscle memory before committing real funds.
@@ -180,8 +231,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 3. **"Circle-to-Understand":** Gesture-anchored conversational guidance directly on active UI components.
 
 - 🔗 **Explore:** [Interactive Figma Prototype](https://www.figma.com/make/PWbUyJaOpqKLsqVlDpJOdG/Refine-UPI-app-frontend?t=aZVJGio9dMWpELlU-1)`;
-      } else if (lower.includes('trade-off') || lower.includes('non-goal') || lower.includes('/tradeoffs') || lower.includes('/decisions')) {
-        fallbackText = `I strongly believe that great product management is defined by **what we deliberately choose NOT to build**:
+  }
+  if (lower.includes('trade-off') || lower.includes('non-goal') || lower.includes('/tradeoffs') || lower.includes('/decisions')) {
+    return `I strongly believe that great product management is defined by **what we deliberately choose NOT to build**:
 
 1. **TrustState:** Sacrificed unconstrained autonomous agent self-modification to eliminate privilege escalation backdoors.
 2. **Project Sentinel:** Banned all autonomous unprompted channel bot alerts in V1 to protect team attention.
@@ -192,8 +244,9 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 7. **AI Asana Analyst:** Rejected sending live webcam frames to cloud multimodal LLMs to protect the 40ms frame budget.
 
 *Follow-up question:* Which of these trade-offs would you like to drill into further?`;
-      } else if (lower.includes('simple') || lower.includes('simply') || lower.includes('eli5') || lower.includes('/eli5')) {
-        fallbackText = `Here is how my flagship systems work in simple, plain English without confusing engineering jargon:
+  }
+  if (lower.includes('simple') || lower.includes('simply') || lower.includes('eli5') || lower.includes('/eli5')) {
+    return `Here is how my flagship systems work in simple, plain English without confusing engineering jargon:
 
 1. **TrustState:** An operating system security guard for AI agents. Even if an AI gets tricked by a malicious email, TrustState locks the database door because the AI lacks the cryptographic key to execute privileged tools.
 2. **Project Sentinel:** Think of Sentinel like a quiet meeting scribe for engineering teams. Sentinel stays **completely silent in the background**, only speaking up when an engineer asks: *"Did we actually finish what we agreed on in standup?"*
@@ -202,16 +255,41 @@ Most AI summarizers suffer steep uninstall rates because unprompted pings disrup
 5. **Dynamic Forms:** Turns filling out forms into a responsive story game. Choose "adventure" and the whole screen theme, colors, and follow-up prompts dynamically transform in real time.
 
 Which of these would you like to explore in more detail?`;
-      } else {
-        fallbackText = `Hi! I'm **Nova**, your interactive portfolio AI companion. I'm grounded across all my systems (**TrustState**, **Sentinel**, **FinMate**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **AI Asana Analyst**, **Adaptive UX**), my 6 architectural decision logs, and my APM qualifications.
+  }
+  return `Hi! I'm **Nova**, your interactive portfolio AI companion. I'm grounded across all my systems (**TrustState**, **Sentinel**, **FinMate**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **AI Asana Analyst**, **Adaptive UX**), my 6 architectural decision logs, and my APM qualifications.
 
 You can ask me anything or try slash commands like:
 - \`/project truststate\` or \`/tradeoffs finmate\`
 - \`/schema sentinel\` or \`/eli5 spaces\`
 - \`/principles\` or \`/decisions\`
 - \`/status\` or \`/about\``;
-      }
+}
 
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  try {
+    const startTime = Date.now();
+    const { messages, command } = req.body || {};
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: 'Messages array is required.' });
+    }
+
+    const lastUserMessage = messages[messages.length - 1]?.content || '';
+
+    // TOKEN PRESERVATION: Limit history sent to model to last 4 turns
+    const prunedMessages = messages.slice(-4);
+
+    const { activeSubagent, source, groundingText } = getSubagentGrounding(lastUserMessage, prunedMessages, command);
+    const fullSystemInstruction = `${SYSTEM_INSTRUCTION_BASE}\n\n${groundingText}`;
+
+    const apiKeys = getApiKeys();
+
+    // Graceful offline fallback if no API key is configured yet
+    if (apiKeys.length === 0) {
+      const fallbackText = buildOfflineFallback(lastUserMessage, command);
       const latencyMs = Math.max(Date.now() - startTime, 18);
       return res.status(200).json({
         content: fallbackText,
@@ -219,66 +297,85 @@ You can ask me anything or try slash commands like:
         telemetry: {
           latencyMs,
           tokens: Math.round(fallbackText.length / 4),
-          source
-        }
+          source: `${source} (Offline Mode)`,
+        },
       });
     }
 
     // Prepare Gemini payload with sliding buffer (last 4 turns)
-    const contents = prunedMessages.map(m => ({
+    const contents = prunedMessages.map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }]
+      parts: [{ text: m.content }],
     }));
 
     const candidateModels = [
-      'gemini-2.5-flash',
-      'gemini-flash-lite-latest',
+      'gemini-4-hydrogen',
       'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite'
+      'gemini-flash-lite-latest',
+      'gemini-3.1-flash-lite',
     ];
 
     let candidateText = null;
+    let usedModel = null;
+    let usedTokens = null;
     let lastError = null;
+    const deadKeyIndices = new Set();
 
-    for (const modelName of candidateModels) {
-      try {
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+    // Model-first, key-failover: if key 1 hits free-tier exhaustion (429), immediately shift to key 2 on the same model
+    outer: for (const modelName of candidateModels) {
+      const payload = buildGeminiPayload(modelName, fullSystemInstruction, contents);
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
-        const response = await fetch(geminiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: fullSystemInstruction }]
+      for (let keyIdx = 0; keyIdx < apiKeys.length; keyIdx++) {
+        if (deadKeyIndices.has(keyIdx)) continue;
+
+        try {
+          const response = await fetch(geminiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKeys[keyIdx],
             },
-            contents,
-            generationConfig: {
-              temperature: 0.35,
-              maxOutputTokens: 600, // Capped for concise PM-grade responses
-            }
-          })
-        });
+            body: JSON.stringify(payload),
+          });
 
-        if (response.ok) {
-          const data = await response.json();
-          candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (candidateText) {
-            break;
+          if (response.ok) {
+            const data = await response.json();
+            const extracted = extractResponseText(data);
+            if (extracted) {
+              candidateText = extracted;
+              usedModel = modelName;
+              usedTokens = data?.usageMetadata?.totalTokenCount || null;
+              break outer;
+            }
+            lastError = `Empty response from ${modelName} (key #${keyIdx + 1})`;
+          } else {
+            const errText = await response.text();
+            lastError = `${modelName} [key #${keyIdx + 1}] HTTP ${response.status}: ${errText}`;
+
+            // Skip clearly invalid/unauthorized keys for subsequent models
+            if (response.status === 401 || response.status === 403) {
+              deadKeyIndices.add(keyIdx);
+            }
           }
-        } else {
-          const errText = await response.text();
-          lastError = errText;
+        } catch (e) {
+          lastError = `${modelName} [key #${keyIdx + 1}] ${e.message}`;
         }
-      } catch (e) {
-        lastError = e.message;
       }
     }
 
     if (!candidateText) {
-      console.error('All candidate Gemini models failed. Last error:', lastError);
-      return res.status(502).json({ 
-        error: 'Failed to communicate with AI API across candidate models', 
-        details: lastError 
+      console.error('All candidate Gemini models and API keys failed. Serving offline fallback. Last error:', lastError);
+      const fallbackText = buildOfflineFallback(lastUserMessage, command);
+      const latencyMs = Date.now() - startTime;
+      return res.status(200).json({
+        content: fallbackText,
+        subagent: activeSubagent,
+        telemetry: {
+          latencyMs,
+          tokens: Math.round(fallbackText.length / 4),
+          source: `${source} (Quota Fallback)`,
+        },
       });
     }
 
@@ -288,9 +385,9 @@ You can ask me anything or try slash commands like:
       subagent: activeSubagent,
       telemetry: {
         latencyMs,
-        tokens: Math.round(candidateText.length / 4),
-        source
-      }
+        tokens: usedTokens || Math.round(candidateText.length / 4),
+        source: `${source} · ${usedModel}`,
+      },
     });
   } catch (error) {
     console.error('Ask Nova Server Error:', error);

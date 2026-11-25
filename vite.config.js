@@ -4,8 +4,17 @@ import handler from './api/ask-nova.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  if (env.GEMINI_API_KEY) {
-    process.env.GEMINI_API_KEY = env.GEMINI_API_KEY
+  for (const keyName of [
+    'GEMINI_API_KEY',
+    'GEMINI_API_KEY_2',
+    'GEMINI_API_KEY_BACKUP',
+    'GEMINI_API_KEYS',
+    'GOOGLE_API_KEY',
+    'VITE_GEMINI_API_KEY',
+  ]) {
+    if (env[keyName]) {
+      process.env[keyName] = env[keyName]
+    }
   }
 
   return {

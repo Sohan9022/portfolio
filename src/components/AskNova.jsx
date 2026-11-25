@@ -520,9 +520,9 @@ ${transcriptText}
     }
   };
 
-  // Helper to format text with clickable markdown links
+  // Helper to format markdown text (headings, bullets, numbered lists, bold, inline code, links)
   const renderFormattedContent = (content, isStreamingNow = false) => {
-    const linkRegex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g;
     const parts = [];
     let lastIndex = 0;
     let match;
@@ -535,8 +535,8 @@ ${transcriptText}
         <a
           key={match[2] + match.index}
           href={match[2]}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={match[2].startsWith('mailto:') ? undefined : '_blank'}
+          rel={match[2].startsWith('mailto:') ? undefined : 'noopener noreferrer'}
           className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-300 underline-offset-2 transition-colors mx-0.5"
         >
           <span>{match[1]}</span>
@@ -554,22 +554,49 @@ ${transcriptText}
       <>
         {parts.map((part, i) => {
           if (typeof part === 'string') {
-            return part.split('\n\n').map((paragraph, pIdx) => (
-              <p key={pIdx} className="mb-2.5 last:mb-0 leading-relaxed">
-                {paragraph.split('\n').map((line, lIdx) => (
-                  <React.Fragment key={lIdx}>
-                    {line.startsWith('- ') ? (
-                      <span className="block pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-blue-600">
-                        {formatBold(line.substring(2))}
-                      </span>
-                    ) : (
-                      formatBold(line)
-                    )}
-                    {lIdx < line.length - 1 && <br />}
-                  </React.Fragment>
-                ))}
-              </p>
-            ));
+            return part.split('\n\n').map((paragraph, pIdx) => {
+              const lines = paragraph.split('\n');
+              return (
+                <p key={`${i}-${pIdx}`} className="mb-2.5 last:mb-0 leading-relaxed">
+                  {lines.map((line, lIdx) => {
+                    const trimmed = line.trim();
+                    let renderedLine;
+
+                    if (trimmed.startsWith('### ') || trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
+                      const headingText = trimmed.replace(/^#{1,3}\s+/, '');
+                      renderedLine = (
+                        <span className="block font-bold text-[#121214] text-[12px] tracking-tight mt-0.5">
+                          {formatInlineStyles(headingText)}
+                        </span>
+                      );
+                    } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                      renderedLine = (
+                        <span className="block pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-blue-600">
+                          {formatInlineStyles(trimmed.substring(2))}
+                        </span>
+                      );
+                    } else if (/^\d+\.\s+/.test(trimmed)) {
+                      const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
+                      renderedLine = (
+                        <span className="block pl-4 relative">
+                          <span className="absolute left-0 font-mono font-semibold text-blue-600">{numMatch[1]}</span>
+                          {formatInlineStyles(numMatch[2])}
+                        </span>
+                      );
+                    } else {
+                      renderedLine = formatInlineStyles(line);
+                    }
+
+                    return (
+                      <React.Fragment key={lIdx}>
+                        {renderedLine}
+                        {lIdx < lines.length - 1 && <br />}
+                      </React.Fragment>
+                    );
+                  })}
+                </p>
+              );
+            });
           }
           return <React.Fragment key={i}>{part}</React.Fragment>;
         })}
@@ -580,13 +607,20 @@ ${transcriptText}
     );
   };
 
-  const formatBold = (text) => {
-    const boldParts = text.split(/(\*\*[^*]+\*\*)/g);
-    return boldParts.map((bp, bIdx) => {
-      if (bp.startsWith('**') && bp.endsWith('**')) {
-        return <strong key={bIdx} className="font-bold text-[#121214]">{bp.slice(2, -2)}</strong>;
+  const formatInlineStyles = (text) => {
+    const tokenParts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return tokenParts.map((tp, idx) => {
+      if (tp.startsWith('**') && tp.endsWith('**')) {
+        return <strong key={idx} className="font-bold text-[#121214]">{tp.slice(2, -2)}</strong>;
       }
-      return bp;
+      if (tp.startsWith('`') && tp.endsWith('`')) {
+        return (
+          <code key={idx} className="px-1 py-0.2 rounded bg-[#EAEAE7]/80 text-[#121214] font-mono text-[10.5px]">
+            {tp.slice(1, -1)}
+          </code>
+        );
+      }
+      return tp;
     });
   };
 
