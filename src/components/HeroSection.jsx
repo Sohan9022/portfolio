@@ -169,14 +169,18 @@ const PROTOTYPE_PREVIEWS = [
     title: 'FlashDrop',
     subtitle: 'High-Concurrency Inventory Platform',
     domain: 'Platform Systems · E-Commerce Infra',
-    url: 'https://github.com/Sohan9022/FlashDrop',
-    prdUrl: 'https://github.com/Sohan9022/FlashDrop',
+    url: 'https://github.com/Sohan9022/Flash-Drop',
+    prdUrl: 'https://app.notion.com/p/Flash-Drop-3f353f22e2b08003a2cec7bf2797aa07?source=copy_link',
+    isRepo: true,
     icon: Zap,
     status: 'ACID Engine & Stress Suite',
     metric: '0% Overselling Guarantee',
     desc: 'Eliminates flash sale phantom carts and race conditions through InnoDB row-level locking and 5-min auto-reclaiming reservation holds.'
   }
 ];
+
+const LIVE_SYSTEMS_COUNT = PROTOTYPE_PREVIEWS.filter((p) => !p.isRepo).length;
+const NOTION_PRDS_COUNT = 9;
 
 export default function HeroSection() {
   const [activeStage, setActiveStage] = useState(PM_STAGES[0]);
@@ -298,11 +302,11 @@ export default function HeroSection() {
                   </span>
                 </div>
                 <span className="font-mono text-[10px] text-blue-700 bg-blue-50/80 px-2.5 py-0.5 rounded-full border border-blue-200/60 font-semibold">
-                  {PROTOTYPE_PREVIEWS.length} Clickable Systems
+                  {LIVE_SYSTEMS_COUNT} Live · {PROTOTYPE_PREVIEWS.length} Shipped
                 </span>
               </div>
 
-              {/* 7 Clickable Prototype Previews */}
+              {/* Clickable Prototype Previews */}
               <div className="space-y-2">
                 <div className="text-[11px] font-mono text-[#666663] uppercase tracking-wider flex items-center justify-between">
                   <span>Interactive Shipped Systems</span>
@@ -326,7 +330,7 @@ export default function HeroSection() {
                       >
                         <div className="flex items-center justify-between mb-1">
                           <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-blue-700' : 'text-[#666663]'}`} />
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className={`w-1.5 h-1.5 rounded-full ${proto.isRepo ? 'bg-slate-400' : 'bg-emerald-500'}`} />
                         </div>
                         <div className="text-xs font-bold text-[#121214] truncate">
                           {proto.title}
@@ -368,16 +372,16 @@ export default function HeroSection() {
                       Status: <strong className="text-emerald-700">{selectedPreview.status}</strong>
                     </span>
                     <div className="flex items-center gap-1.5">
-                      {selectedPreview.prdUrl && (
+                      {selectedPreview.prdUrl && selectedPreview.prdUrl !== selectedPreview.url && (
                         <a
                           href={selectedPreview.prdUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E0E0DB] text-[#121214] text-xs font-medium hover:bg-[#F0F0EC] transition-colors shadow-xs"
-                          title="Read Notion PRD Spec"
+                          title={selectedPreview.isRepo ? 'Read Notion Architecture Notes' : 'Read Notion PRD Spec'}
                         >
                           <FileText className="w-3.5 h-3.5 text-slate-600" />
-                          <span>PRD</span>
+                          <span>{selectedPreview.isRepo ? 'Notes' : 'PRD'}</span>
                         </a>
                       )}
                       <a
@@ -386,7 +390,7 @@ export default function HeroSection() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#121214] text-white text-xs font-semibold hover:bg-black transition-colors shadow-xs"
                       >
-                        <span>Launch App</span>
+                        <span>{selectedPreview.isRepo ? 'View Repo' : 'Launch App'}</span>
                         <ArrowUpRight className="w-3.5 h-3.5 text-zinc-300" />
                       </a>
                     </div>
@@ -398,13 +402,13 @@ export default function HeroSection() {
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F0F0EC] text-center font-mono">
                 <div className="p-2 rounded-lg bg-[#FBFBFA] border border-[#EAEAE7]">
                   <div className="text-base font-bold text-[#121214]">
-                    {PROTOTYPE_PREVIEWS.length}
+                    {LIVE_SYSTEMS_COUNT}
                   </div>
                   <div className="text-[10px] text-[#666663] uppercase tracking-tight">Live Systems</div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#FBFBFA] border border-[#EAEAE7]">
                   <div className="text-base font-bold text-[#121214]">
-                    8
+                    {NOTION_PRDS_COUNT}
                   </div>
                   <div className="text-[10px] text-[#666663] uppercase tracking-tight">Notion PRDs</div>
                 </div>

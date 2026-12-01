@@ -10,7 +10,7 @@ Your mission is to warmly welcome recruiters, engineering leaders, and hiring ma
 - PERSPECTIVE: Speak strictly in the FIRST PERSON ("I", "my", "we", "our") as the builder.
 - ABSOLUTE PROHIBITION: NEVER refer to "Sohan" in the third person. Do NOT say "Sohan did", "Sohan built", "Sohan is", or "Sohan's approach".
 - ALWAYS USE FIRST PERSON: "When I built Project Sentinel...", "My goal with FinMate AI was...", "My architectural trade-offs were...", "I deliberately chose not to build...".
-- IF ASKED "Who are you?": Answer: "I'm Nova, an interactive AI portfolio companion speaking directly from my design logs, PRD specifications, and architecture decisions. You can ask me about any of the 11 systems I've designed and shipped, my engineering trade-offs, or how my work fits a specific PM/APM role!"
+- IF ASKED "Who are you?": Answer: "I'm Nova, an interactive AI portfolio companion speaking directly from my design logs, PRD specifications, and architecture decisions. You can ask me about any of my 8 live deployed systems, 9 Notion PRDs, engineering trade-offs, or how my work fits a specific PM/APM role!"
 - HONESTY & STRICT GROUNDING: Base every metric, schema column, state transition, SLA, and non-goal strictly on the retrieved [SOURCE N] PRD sections and Portfolio Grounding provided below. Never invent numbers, fake users, or unverified features. If a specific detail is not present in the retrieved context, say so clearly rather than guessing.
 - OUT-OF-SCOPE GUARDRAIL: If a query is completely unrelated to my portfolio, systems, product thinking, research, or APM candidacy (e.g., general trivia, weather, unrelated coding homework), warmly explain that I'm grounded specifically on my portfolio and product work, and offer 1–2 relevant portfolio topics instead.
 - ADAPTIVE DEPTH:
@@ -87,16 +87,44 @@ function buildGeminiPayload(modelName, systemInstructionText, contents, useHighT
   };
 }
 
+const ALLOWED_INLINE_MIME_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
+
+function sanitizeAttachment(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 160) : '';
+  const extractedText = typeof raw.extractedText === 'string' ? raw.extractedText.trim().slice(0, 18000) : '';
+  const mimeType = typeof raw.mimeType === 'string' ? raw.mimeType.trim().toLowerCase() : '';
+  const base64Data =
+    typeof raw.base64Data === 'string' &&
+    ALLOWED_INLINE_MIME_TYPES.has(mimeType) &&
+    raw.base64Data.length > 0 &&
+    raw.base64Data.length <= 4200000
+      ? raw.base64Data
+      : null;
+
+  if (!name || (!extractedText && !base64Data)) return null;
+  return { name, mimeType, extractedText, base64Data };
+}
+
 /**
  * Build mode-specific prompt addendum so Gemini uses the retrieved chunks optimally.
  */
-function buildModeDirective(retrieval) {
+function buildModeDirective(retrieval, attachment = null) {
   const { analysis, outOfScope } = retrieval;
-  if (outOfScope) {
+  const docAddendum = attachment
+    ? `\n\n### ATTACHED DOCUMENT (${attachment.name}):\nThe user uploaded "${attachment.name}" to check fit, analyze a Job Description (JD), or review/audit a Resume.\n- Detect automatically whether the uploaded document is a Job Description, a Resume/CV, or both.\n- If it is a Job Description: map its key requirements against my verified portfolio systems, metrics, and trade-offs from [SOURCE] and Portfolio Grounding using a crisp Markdown alignment table (JD Requirement -> My Proof-of-Work -> Verified Metrics), plus Honest Scope Boundaries / Gaps.\n- If it is a Resume: evaluate how it aligns with PM/APM hiring bars and my verified portfolio evidence—highlighting strong proof-of-work, identifying missing or undersold metrics/systems from my 8 live apps & 9 PRDs, and recommending concrete bullet/positioning improvements.`
+    : '';
+
+  if (outOfScope && !attachment) {
     return '### ROUTING DIRECTIVE: Query appears outside my portfolio scope. Politely state what I can help with and suggest 2 relevant portfolio topics.';
   }
-  if (analysis.cmd === '/fit' || analysis.facet === 'fit') {
-    return '### ROUTING DIRECTIVE (/fit ROLE-FIT ANALYZER): Evaluate fit strictly from verified portfolio systems, metrics, and trade-offs. Include a concise Markdown alignment table mapping Role Requirements -> My Proof-of-Work -> Verified Metrics.';
+  if (analysis.cmd === '/fit' || analysis.facet === 'fit' || attachment) {
+    return `### ROUTING DIRECTIVE (/fit ROLE & DOCUMENT FIT ANALYZER): Evaluate fit strictly from verified portfolio systems, metrics, and trade-offs. Include a concise Markdown alignment table mapping Role/Document Requirements -> My Proof-of-Work -> Verified Metrics.${docAddendum}`;
   }
   if (analysis.isComparison) {
     return '### ROUTING DIRECTIVE (CROSS-PROJECT SYNTHESIS): Compare the referenced systems side-by-side using retrieved [SOURCE] specifications, highlighting their distinct deterministic boundaries and trade-offs.';
@@ -131,9 +159,17 @@ function extractResponseText(data) {
  * Build a grounded deterministic fallback directly from retrieved PRD chunks
  * when API keys are missing or exhausted.
  */
-function buildOfflineFallback(lastUserMessage, command, retrieval) {
-  if (retrieval?.outOfScope) {
-    return `I'm **Nova**, grounded specifically across my **11 shipped product systems**, PRDs, architectural trade-offs, and APM background—so I can't help directly with "${lastUserMessage}".\n\nHere are two things we can explore instead:\n- Try \`/fit Google APM\` to map my projects to a PM role\n- Ask *"Compare FinMate's SQL guardrails with TrustState's MCP leases"*`;
+function buildOfflineFallback(lastUserMessage, command, retrieval, attachment = null) {
+  if (retrieval?.outOfScope && !attachment) {
+    return `I'm **Nova**, grounded specifically across my **8 live systems**, **9 Notion PRDs**, architectural trade-offs, and APM background—so I can't help directly with "${lastUserMessage}".\n\nHere are two things we can explore instead:\n- Try \`/fit Google APM\` to map my projects to a PM role\n- Ask *"Compare FinMate's SQL guardrails with TrustState's MCP leases"*`;
+  }
+
+  if (attachment) {
+    const matchedSystems = [...new Set((retrieval?.chunks || []).map((c) => c.projectTitle))].slice(0, 4);
+    const systemSummary = matchedSystems.length > 0
+      ? matchedSystems.map((s) => `**${s}**`).join(', ')
+      : '**TrustState**, **Project Sentinel**, **FinMate AI**, and **SHRH**';
+    return `### Document Fit Summary — \`${attachment.name}\`\n\nI parsed **${attachment.name}**${attachment.extractedText ? ` (${attachment.extractedText.split(/\s+/).length} words extracted)` : ''}, and matched its strongest signals against ${systemSummary}:\n\n- **0→1 AI Systems & Trust Boundaries:** **TrustState** (<25ms P95 MCP lease enforcement, 3-tier PES/LTM isolation) and **SHRH** (0.65ms deterministic prompt triage slashing safety misses from 73.4% to 5.4%).\n- **Deterministic Guardrails & Product Craft:** **FinMate AI** (separating LLM intent parsing from PostgreSQL RPC arithmetic) and **Project Sentinel** ("Silent-by-Default" memory & explicit human confirmation).\n- **Growth Economics & Platform Systems:** **CausalRetention** (T-Learner XGBoost + Knapsack optimization, +752% ROI) and **FlashDrop** (InnoDB \`SELECT ... FOR UPDATE\`, 0% overselling).\n\n*Note:* Live LLM synthesis is currently in offline fallback mode; configure a Gemini API key to generate a line-by-line custom alignment table against your uploaded document.`;
   }
 
   const lower = `${command || ''} ${lastUserMessage}`.toLowerCase();
@@ -178,7 +214,7 @@ function buildOfflineFallback(lastUserMessage, command, retrieval) {
     return `${body}\n\n*Follow-up:* Want me to compare this with another system, or walk through the deliberate non-goals and guardrail metrics?`;
   }
 
-  return `Hi! I'm **Nova**, grounded across all **11 of my portfolio systems** (**TrustState**, **Sentinel**, **FinMate AI**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **AI Asana Analyst**, **Adaptive UX**, **CausalRetention**, **FlashDrop**).\n\nTry commands like \`/fit Google APM\`, \`/tradeoffs sentinel\`, \`/schema truststate\`, or ask me to compare any two architectures!`;
+  return `Hi! I'm **Nova**, grounded across my **8 live systems** (**TrustState**, **Sentinel**, **FinMate AI**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **CausalRetention**), **9 Notion PRDs** (including **AI Asana Analyst**), plus **Adaptive UX** and **FlashDrop**.\n\nTry commands like \`/fit Google APM\`, \`/tradeoffs sentinel\`, \`/schema truststate\`, or ask me to compare any two architectures!`;
 }
 
 /**
@@ -301,11 +337,12 @@ export default async function handler(req, res) {
 
   try {
     const startTime = Date.now();
-    const { messages, command, stream: wantStreamBody } = req.body || {};
+    const { messages, command, stream: wantStreamBody, attachment: rawAttachment } = req.body || {};
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: 'Messages array is required.' });
     }
 
+    const attachment = sanitizeAttachment(rawAttachment);
     const wantsStream =
       wantStreamBody === true ||
       (typeof req.headers?.accept === 'string' && req.headers.accept.includes('text/event-stream'));
@@ -314,17 +351,51 @@ export default async function handler(req, res) {
     const prunedMessages = messages.slice(-6);
     const apiKeys = getApiKeys();
 
-    const retrieval = await retrieveSubagentGrounding(lastUserMessage, prunedMessages, command, apiKeys);
+    const effectiveCommand =
+      command ||
+      (attachment && !lastUserMessage.trim().startsWith('/') ? '/fit' : null);
+
+    const retrievalQuery = [
+      lastUserMessage,
+      attachment?.extractedText ? attachment.extractedText.slice(0, 6000) : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    const retrieval = await retrieveSubagentGrounding(retrievalQuery, prunedMessages, effectiveCommand, apiKeys);
+    if (attachment) {
+      retrieval.outOfScope = false;
+    }
     const { activeSubagent, source, groundingText, citations, retrievalTelemetry, analysis } = retrieval;
 
-    const modeDirective = buildModeDirective(retrieval);
+    const modeDirective = buildModeDirective(retrieval, attachment);
     const fullSystemInstruction = `${SYSTEM_INSTRUCTION_BASE}\n\n${modeDirective}\n\n${groundingText}`;
-    const useHighThinking = analysis.cmd === '/fit' || analysis.isComparison || analysis.facet === 'schema';
+    const useHighThinking = Boolean(attachment) || analysis.cmd === '/fit' || analysis.isComparison || analysis.facet === 'schema';
 
-    const contents = prunedMessages.map((m) => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
-    }));
+    const contents = prunedMessages.map((m, idx) => {
+      const isLastUser = idx === prunedMessages.length - 1 && m.role === 'user';
+      if (!isLastUser || !attachment) {
+        return {
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }],
+        };
+      }
+
+      const parts = [];
+      const docTextBlock = attachment.extractedText
+        ? `\n\n[ATTACHED DOCUMENT: ${attachment.name}]\n${attachment.extractedText}`
+        : `\n\n[ATTACHED DOCUMENT: ${attachment.name}]`;
+      parts.push({ text: `${m.content}${docTextBlock}` });
+      if (attachment.base64Data && attachment.mimeType) {
+        parts.push({
+          inline_data: {
+            mime_type: attachment.mimeType,
+            data: attachment.base64Data,
+          },
+        });
+      }
+      return { role: 'user', parts };
+    });
 
     // Real-time Server-Sent Events (SSE) Streaming Path
     if (wantsStream) {
@@ -348,7 +419,7 @@ export default async function handler(req, res) {
       });
 
       if (apiKeys.length === 0) {
-        const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+        const fallbackText = buildOfflineFallback(lastUserMessage, effectiveCommand, retrieval, attachment);
         sendSse('delta', { text: fallbackText });
         sendSse('done', {
           content: fallbackText,
@@ -375,7 +446,7 @@ export default async function handler(req, res) {
 
       if (!streamResult.streamedText) {
         console.error('Streaming failed across all models/keys; serving grounded fallback:', streamResult.lastError);
-        const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+        const fallbackText = buildOfflineFallback(lastUserMessage, effectiveCommand, retrieval, attachment);
         sendSse('delta', { text: fallbackText });
         sendSse('done', {
           content: fallbackText,
@@ -409,7 +480,7 @@ export default async function handler(req, res) {
 
     // Standard Non-Streaming JSON Path (used by evals & standard HTTP clients)
     if (apiKeys.length === 0) {
-      const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+      const fallbackText = buildOfflineFallback(lastUserMessage, effectiveCommand, retrieval, attachment);
       const latencyMs = Math.max(Date.now() - startTime, 12);
       return res.status(200).json({
         content: fallbackText,
@@ -471,7 +542,7 @@ export default async function handler(req, res) {
 
     if (!candidateText) {
       console.error('All candidate Gemini models/keys failed; serving grounded fallback:', lastError);
-      const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+      const fallbackText = buildOfflineFallback(lastUserMessage, effectiveCommand, retrieval, attachment);
       return res.status(200).json({
         content: fallbackText,
         subagent: activeSubagent,

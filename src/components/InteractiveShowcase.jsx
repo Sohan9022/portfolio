@@ -169,8 +169,10 @@ export default function InteractiveShowcase() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121214] text-white hover:bg-black font-medium shadow-sm transition-all active:scale-95"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Launch Live App</span>
+                      {!project.isRepo && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      )}
+                      <span>{project.isRepo ? 'View GitHub Repo' : 'Launch Live App'}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
                     </a>
                   ) : (
@@ -179,15 +181,17 @@ export default function InteractiveShowcase() {
                     </span>
                   )}
 
-                  <a
-                    href={project.notionUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#EAEAE7] text-[#121214] hover:bg-[#F6F6F3] font-medium transition-colors"
-                  >
-                    <span>Notion PRD</span>
-                    <ExternalLink className="w-3 h-3 text-[#666663]" />
-                  </a>
+                  {project.notionUrl && project.notionUrl !== project.liveUrl && (
+                    <a
+                      href={project.notionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#EAEAE7] text-[#121214] hover:bg-[#F6F6F3] font-medium transition-colors"
+                    >
+                      <span>{project.isRepo ? 'Notion Notes' : 'Notion PRD'}</span>
+                      <ExternalLink className="w-3 h-3 text-[#666663]" />
+                    </a>
+                  )}
                 </div>
               </div>
 

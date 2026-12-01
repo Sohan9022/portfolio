@@ -98,12 +98,12 @@ export default function Navbar({ onOpenNova }) {
             {/* Ask Nova AI Trigger */}
             <button
               onClick={() => onOpenNova && onOpenNova()}
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono text-blue-700 bg-blue-50/80 hover:bg-blue-100/90 border border-blue-200/80 transition-colors shadow-2xs group"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono text-blue-700 bg-blue-50/80 hover:bg-blue-100/90 border border-blue-200/80 transition-colors shadow-sm group"
               title="Ask Nova · AI Portfolio Concierge (Alt+N)"
             >
               <Sparkles className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
               <span className="font-semibold text-blue-800">Ask Nova</span>
-              <span className="text-[9px] px-1.5 py-0.2 bg-amber-100 text-amber-800 border border-amber-200/80 rounded font-bold uppercase tracking-wider">BETA</span>
+              <span className="text-[9px] px-1.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200/80 rounded font-bold uppercase tracking-wider">BETA</span>
             </button>
 
             {/* Resume Button: opens verified 1-page PDF in new tab */}

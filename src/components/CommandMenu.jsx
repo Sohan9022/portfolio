@@ -57,7 +57,7 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
       items: [
         { 
           label: 'Ask Nova', 
-          desc: 'Interactive AI companion with slash commands (/) & 6 specialized subagents', 
+          desc: 'Portfolio AI grounded in 8 live systems, 9 PRDs, trade-offs & role fit', 
           action: () => {
             onClose(false);
             if (onOpenNova) onOpenNova();
@@ -67,7 +67,7 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
       ]
     },
     {
-      group: 'Live Interactive Prototypes & MVPs',
+      group: 'Live Systems, Prototypes & Engines',
       items: [
         { label: 'TrustState Control Plane', desc: 'Zero-trust runtime integrity & MCP lease gateway for AI agents', url: 'https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app', icon: ShieldCheck, isExternal: true },
         { label: 'SHRH Triage Gate', desc: 'Autonomous prompt change governance & 4-quadrant triage', url: 'https://sem-hash.vercel.app', icon: ShieldCheck, isExternal: true },
@@ -78,7 +78,7 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
         { label: 'GiftVerse Moments', desc: 'Interactive 30-60s suspense unboxing engine', url: 'https://gift-verse-moments.lovable.app', icon: Play, isExternal: true },
         { label: 'Adaptive UX Framework Prototype', desc: 'Refine UPI app frontend interactive Figma sandbox', url: 'https://www.figma.com/make/PWbUyJaOpqKLsqVlDpJOdG/Refine-UPI-app-frontend?t=aZVJGio9dMWpELlU-1', icon: Play, isExternal: true },
         { label: 'CausalRetention Decision Engine', desc: 'Prescriptive uplift (CATE) & Knapsack budget optimization (+752% ROI)', url: 'https://causal-retention.streamlit.app', icon: TrendingUp, isExternal: true },
-        { label: 'FlashDrop ACID Engine', desc: 'High-concurrency inventory platform with 0% overselling guarantee', url: 'https://github.com/Sohan9022/FlashDrop', icon: Zap, isExternal: true },
+        { label: 'FlashDrop ACID Engine', desc: 'High-concurrency inventory platform with 0% overselling guarantee', url: 'https://github.com/Sohan9022/Flash-Drop', icon: Zap, isExternal: true },
       ]
     },
     {
@@ -93,7 +93,7 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
         { label: 'GiftVerse PRD', desc: 'Experience Director & Encrypted Payload Spec', url: 'https://app.notion.com/p/GIFTVVERSE-3d053f22e2b0804b8b90cf6da95b931f?source=copy_link', icon: FileText, isExternal: true },
         { label: 'AI Asana Analyst PRD', desc: 'Edge CV vs. Asynchronous GenAI for posture analytics', url: 'https://app.notion.com/p/AI-ASANA-ANALYST-3ed53f22e2b080aebdd9ec74e5845aba?source=copy_link', icon: FileText, isExternal: true },
         { label: 'CausalRetention Notion PRD', desc: 'Prescriptive uplift (CATE), T-Learner XGBoost & Knapsack budget solver', url: 'https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link', icon: FileText, isExternal: true },
-        { label: 'FlashDrop Concurrency Spec', desc: 'InnoDB row locking, 3NF ACID schema & 5-min auto-reclaim routine', url: 'https://github.com/Sohan9022/FlashDrop', icon: FileText, isExternal: true }
+        { label: 'FlashDrop Architecture Notes', desc: 'Database blueprint, InnoDB row locking, 3NF ACID schema & MySQL events', url: 'https://app.notion.com/p/Flash-Drop-3f353f22e2b08003a2cec7bf2797aa07?source=copy_link', icon: FileText, isExternal: true }
       ]
     },
     {
