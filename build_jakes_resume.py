@@ -295,7 +295,7 @@ def build_jakes_resume():
 
     p_proj1_sub = add_p(space_before=0, space_after=1.2)
     p_proj1_sub.paragraph_format.tab_stops.add_tab_stop(RIGHT_TAB, WD_TAB_ALIGNMENT.RIGHT)
-    r = p_proj1_sub.add_run('Python, PostgreSQL, FastAPI, Lovable  |  ')
+    r = p_proj1_sub.add_run('TypeScript, React, PostgreSQL, Gemini, Lovable  |  ')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.8); r.font.italic = True
     add_hyperlink(p_proj1_sub, 'https://echo-sentinel-08.lovable.app', 'Live Prototype', color_hex=COLOR_LINK, underline=True, font_size_pt=8.8)
     r = p_proj1_sub.add_run('  |  ')
@@ -304,24 +304,24 @@ def build_jakes_resume():
     r = p_proj1_sub.add_run('\tEnterprise AI System')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.8); r.font.italic = True
 
-    p = add_bullet_p(space_before=0, space_after=1.2)
-    r = p.add_run('Spearheaded product discovery across engineering standups, Slack, and Jira, identifying critical context loss and formulating the ')
+    p = add_bullet_p(space_before=0, space_after=0.6)
+    r = p.add_run('Formulated the ')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.6)
     r_b = p.add_run('"Silent-by-Default"')
     r_b.font.name = FONT_FAMILY; r_b.font.size = Pt(8.6); r_b.font.bold = True
-    r = p.add_run(' thesis to eliminate unprompted bot summaries and protect developer attention.')
+    r = p.add_run(' project-memory thesis to resolve context decay across meetings, docs, and trackers—eliminating unprompted bot alerts and protecting developer focus.')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.6)
 
-    p = add_bullet_p(space_before=0, space_after=1.2)
-    r = p.add_run('Architected deterministic audit engine powered by ')
+    p = add_bullet_p(space_before=0, space_after=0.6)
+    r = p.add_run('Architected an ')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.6)
-    r_b = p.add_run('append-only PostgreSQL schemas')
+    r_b = p.add_run('11-table Supabase PostgreSQL + Gemini')
     r_b.font.name = FONT_FAMILY; r_b.font.size = Pt(8.6); r_b.font.bold = True
-    r = p.add_run(', surfacing discrepancies between spoken commitments and recorded codebase state strictly upon explicit user queries.')
+    r = p.add_run(' state engine that quarantines verbal progress claims from confirmed state and preserves superseded decisions on an append-only timeline.')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.6)
 
     p = add_bullet_p(space_before=0, space_after=2.8)
-    r = p.add_run('Shipped clickable Lovable MVP with live drift queries; authored comprehensive PRD detailing state transition matrices, query grammar, and phased rollout while scoping out employee surveillance features.')
+    r = p.add_run('Shipped 12-route interactive Lovable MVP (Ask Sentinel, Conflicts, Reported-vs-Confirmed, Case Study); authored Google-APM PRD defining VPCA metrics, 0-unauthorized-change guardrails, and anti-surveillance boundaries.')
     r.font.name = FONT_FAMILY; r.font.size = Pt(8.6)
 
     # Project 2: CausalRetention
