@@ -490,7 +490,7 @@ export default function ProjectsSection() {
                         </span>
                       ) : (
                         <span className="px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200 text-xs font-mono">
-                          Google APM Spec
+                          APM PRD Spec
                         </span>
                       )}
                     </div>

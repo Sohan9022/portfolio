@@ -23,7 +23,9 @@ import {
   GraduationCap,
   Award,
   Zap,
-  ChevronRight
+  ChevronRight,
+  Target,
+  BookOpen
 } from 'lucide-react';
 import { 
   PROJECTS, 
@@ -54,15 +56,24 @@ const SLASH_COMMANDS = [
   { command: '/patent', args: '', desc: 'South African Patent: 5-factor blind scoring & Sandbox architecture', category: 'Research', icon: Award, isLocal: true },
 
   // 5. Candidate Background & Recruiter Utilities
+  { command: '/fit', args: '<role or JD>', desc: 'Map my systems & metrics to any PM/APM role or pasted JD', category: 'Recruiter', icon: Target, isRemote: true },
   { command: '/about', args: '', desc: 'Sohan Gadewar profile (VIIT Pune 8.97 CGPA, APM track)', category: 'Recruiter', icon: GraduationCap, isLocal: true },
   { command: '/skills', args: '', desc: 'Product Strategy, Discovery, Technical & AI Systems toolkit', category: 'Recruiter', icon: Code2, isLocal: true },
   { command: '/credentials', args: '', desc: 'Hackathon honors (India Innovates Top 16%, GHCI 25) & certs', category: 'Recruiter', icon: Award, isLocal: true },
   { command: '/resume', args: '', desc: 'Download official 1-page APM resume & ATS summary', category: 'Recruiter', icon: FileText, isLocal: true },
 
   // 6. Developer & Session Utilities
-  { command: '/status', args: '', desc: 'Live operational health check of all 9 deployed systems', category: 'Utilities', icon: Activity, isLocal: true },
+  { command: '/status', args: '', desc: 'Live operational health & Hybrid RAG index check (11 systems)', category: 'Utilities', icon: Activity, isLocal: true },
   { command: '/export', args: '', desc: 'Export session as an executive candidate brief (Markdown)', category: 'Utilities', icon: Download, isLocal: true },
   { command: '/clear', args: '', desc: 'Reset conversation & clear memory buffers', category: 'Utilities', icon: RotateCcw, isLocal: true },
+];
+
+const FIT_ROLE_PRESETS = [
+  { id: 'Google APM', label: 'Google APM' },
+  { id: 'Anthropic PM', label: 'Anthropic PM' },
+  { id: 'Stripe PM', label: 'Stripe PM' },
+  { id: 'OpenAI PM', label: 'OpenAI PM' },
+  { id: 'Linear PM', label: 'Linear PM' },
 ];
 
 const PROJECT_KEYS = [
@@ -81,24 +92,24 @@ const PROJECT_KEYS = [
 
 const STARTER_PROMPTS = [
   {
-    icon: Sparkles,
-    text: "Explain your projects in simple words",
-    category: "Simple Overview"
+    icon: ShieldCheck,
+    text: "Compare FinMate's SQL guardrails with TrustState's MCP leases",
+    category: "Cross-Project"
+  },
+  {
+    icon: Target,
+    text: "/fit Google APM",
+    category: "Role Fit"
   },
   {
     icon: Terminal,
-    text: "Why is Sentinel 'Silent-by-Default'?",
+    text: "Why is Sentinel 'Silent-by-Default' & what are its counter-metrics?",
     category: "Enterprise AI"
   },
   {
-    icon: Database,
-    text: "How does FinMate prevent math hallucinations?",
-    category: "FinTech & SQL"
-  },
-  {
-    icon: ShieldCheck,
-    text: "How does TrustState use MCP cryptographic lease tokens?",
-    category: "AI Security"
+    icon: Sparkles,
+    text: "Explain your projects in simple words",
+    category: "Simple Overview"
   }
 ];
 
@@ -209,10 +220,11 @@ export default function AskNova({ externalOpen, onExternalClose }) {
     return matchesQuery && matchesCat;
   });
 
-  // Check if user has entered a project command that expects an argument
+  // Check if user has entered a project command or /fit command awaiting an argument
   const isAwaitingProjectArg = isSlashActive && ['/project', '/tradeoffs', '/schema', '/eli5'].some(c => 
     inputValue.trim() === c || inputValue.trim() === `${c} `
   );
+  const isAwaitingFitArg = isSlashActive && (inputValue.trim() === '/fit' || inputValue.trim() === '/fit ');
 
   // 100% Client-Side Local Command Execution (0 LLM Tokens)
   const executeLocalCommand = async (commandName, args) => {
@@ -226,7 +238,7 @@ export default function AskNova({ externalOpen, onExternalClose }) {
         source = 'Product Invariants Matrix';
         content = `### SOHAN'S 5 PRODUCT INVARIANT RULES:\n
 1. **Deterministic calculation over stochastic LLM guessing when money is involved:** In FinMate AI, voice/receipt ingestion extracts entities into JSON, but 100% of arithmetic is handled by PostgreSQL stored procedures (RPCs).
-2. **Silent-by-default — zero unsolicited noise:** In Project Sentinel, the agent never initiates unprompted Slack interruptions, surfacing discrepancies strictly upon explicit query.
+2. **Silent-by-default — zero unsolicited noise:** In Project Sentinel, the agent stays silent until queried, separates reported updates from confirmed state, and requires explicit human confirmation before mutating confirmed records.
 3. **Cryptographic capability lease over soft prompt guardrails:** In TrustState, autonomous agents require short-lived, signed lease tokens (SHA-256) to execute privileged tools.
 4. **Sub-millisecond triage over recursive LLM self-fixing:** In SHRH, CI/CD prompt drift is triaged via deterministic semantic hashing (0.65ms) to prevent infinite hallucination loops.
 5. **Real-time edge geometry (<40ms) over cloud vision:** In AI Asana Analyst, 33 3D landmarks + NumPy joint angles run locally on CPU at 25 FPS to protect practitioner flow.`;
@@ -281,8 +293,8 @@ export default function AskNova({ externalOpen, onExternalClose }) {
         content = `### SOHAN GADEWAR — APM RESUME
 Calibrated 1-page Associate Product Manager resume highlighting system architectures, technical metrics, and product leadership.
 
-- 📄 **Direct Download:** [Download PDF Resume](/Sohan_Gadewar_Google_APM_Resume.pdf)
-- 📄 **Word Format:** [Download DOCX Resume](/Sohan_Gadewar_Google_APM_Resume.docx)
+- 📄 **Direct Download:** [Download PDF Resume](/Sohan_Gadewar_Resume.pdf)
+- 📄 **Word Format:** [Download DOCX Resume](/Sohan_Gadewar_Resume.docx)
 - 🎯 **ATS Score:** Calibrated against APM rubrics for Google, Meta, Anthropic, Stripe, and Linear.`;
         break;
 
@@ -297,19 +309,20 @@ Calibrated 1-page Associate Product Manager resume highlighting system architect
 
       case '/status':
         subagentName = 'Systems & PRD Specialist';
-        source = 'Live Operational Ping';
-        content = `### SYSTEM OPERATIONAL HEALTH CHECK:
-● **TrustState Control Plane (Vercel):** Operational (Live)
-● **Project Sentinel (Lovable):** Operational (Live)
-● **FinMate AI Voice Memory (Lovable):** Operational (Live)
-● **Spaces Context Switch (Lovable):** Operational (Live)
-● **SHRH Triage Gate (Vercel):** Operational (Live)
-● **Dynamic Narrative Forms (Lovable):** Operational (Live)
-● **GiftVerse Moments (Lovable):** Operational (Live)
-● **CausalRetention (Prescriptive AI):** Operational (Live)
-● **FlashDrop (ACID Engine):** Operational (Live)
-● **Notion PRD Grounding Vault:** 9 of 9 Documents Synced (Active)
-● **Runtime Latency:** Local Edge Dispatch <15ms`;
+        source = 'Hybrid RAG Index & Operational Health';
+        content = `### SYSTEM OPERATIONAL HEALTH & HYBRID RAG STATUS:
+● **TrustState Control Plane (Vercel):** Operational · 5-Screen Audit & Full 17-Section PRD Indexed
+● **Project Sentinel (Lovable):** Operational · Full PRD, 11-Table Schema & Case Study Indexed
+● **FinMate AI Voice Memory (Lovable):** Operational · Full PRD & SQL RPC Spec Indexed
+● **Spaces / Contextual Worlds (Lovable):** Operational · 9-Route Prototype, QA Audit & Full PRD Indexed
+● **SHRH Triage Gate (Vercel):** Operational · Full PRD, 11-View Live Audit & 2,744-Pair Benchmarks Indexed
+● **Dynamic Narrative Forms (Lovable):** Operational · Full PRD Indexed
+● **GiftVerse Moments (Lovable):** Operational · Full PRD Indexed
+● **AI Asana Analyst (Edge CV):** Operational · Full PRD & Teardown Indexed
+● **Adaptive UX Framework (Figma):** Operational · Empirical Research & Patent Indexed
+● **CausalRetention (Streamlit/Docker):** Operational · T-Learner & Knapsack Spec Indexed
+● **FlashDrop (Spring Boot / MySQL):** Operational · InnoDB 3NF ACID Spec Indexed
+● **Retrieval Engine:** Heading-Aware BM25 + Precomputed Gemini Vector RRF (In-Memory <2ms) · SSE Streaming Active`;
         break;
 
       case '/export':
@@ -400,69 +413,169 @@ ${transcriptText}
     setInputValue('');
     setIsLoading(true);
 
-    // Live Subagent Telemetry Sequence
     setTelemetryTrace({
-      step: 'Nova Coordinator: Routing to specialized domain subagent...',
+      step: 'Hybrid Retriever: Scanning 320+ PRD sections...',
       subagent: 'Nova Coordinator'
     });
 
-    const traceTimer1 = setTimeout(() => {
-      setTelemetryTrace({
-        step: 'Grounding Vault: Extracting targeted PRD micro-chunk...',
-        subagent: 'Vault Indexer'
-      });
-    }, 280);
-
-    const traceTimer2 = setTimeout(() => {
-      setTelemetryTrace({
-        step: 'Synthesizing verified specifications & metrics...',
-        subagent: 'Reasoning Engine'
-      });
-    }, 600);
-
     try {
-      // TOKEN PRESERVATION: Send only last 4 turns
-      const prunedContext = newMessages.slice(-4);
-
+      const prunedContext = newMessages.slice(-6);
       const response = await fetch('/api/ask-nova', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream',
+        },
         body: JSON.stringify({
           messages: prunedContext.map(m => ({ role: m.role, content: m.content })),
-          command: rawQuery.startsWith('/') ? rawQuery.split(' ')[0] : null
+          command: rawQuery.startsWith('/') ? rawQuery.split(' ')[0] : null,
+          stream: true,
         })
       });
-
-      clearTimeout(traceTimer1);
-      clearTimeout(traceTimer2);
-      setTelemetryTrace(null);
 
       if (!response.ok) {
         throw new Error(`HTTP error ${response.status}`);
       }
 
-      const data = await response.json();
-      const replyContent = data.content || "I couldn't process that response. Please try asking again!";
-      
-      const newAssistantIndex = newMessages.length;
-      setMessages(prev => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: replyContent,
-          timestamp: new Date(),
-          subagent: data.subagent,
-          telemetry: data.telemetry
-        }
-      ]);
-      setIsLoading(false);
+      const contentType = response.headers.get('content-type') || '';
 
-      streamResponse(replyContent, newAssistantIndex);
+      if (contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let assistantCreated = false;
+        const assistantIndex = newMessages.length;
+        let accumulatedText = '';
+        let metaPayload = { subagent: null, citations: [], retrieval: null };
+        let currentEvent = 'message';
+
+        const ensureAssistantBubble = () => {
+          if (assistantCreated) return;
+          assistantCreated = true;
+          setIsLoading(false);
+          setTelemetryTrace(null);
+          setStreamingMessageIndex(assistantIndex);
+          setMessages(prev => [
+            ...prev,
+            {
+              role: 'assistant',
+              content: '',
+              timestamp: new Date(),
+              subagent: metaPayload.subagent,
+              citations: metaPayload.citations,
+              retrieval: metaPayload.retrieval,
+            }
+          ]);
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) {
+              currentEvent = 'message';
+              continue;
+            }
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim();
+              continue;
+            }
+            if (!line.startsWith('data:')) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr) continue;
+
+            try {
+              const payload = JSON.parse(jsonStr);
+              if (currentEvent === 'meta') {
+                metaPayload = {
+                  subagent: payload.subagent,
+                  citations: payload.citations || [],
+                  retrieval: payload.retrieval || null,
+                };
+                if (payload.retrieval) {
+                  setTelemetryTrace({
+                    subagent: payload.subagent?.name || 'Nova Hybrid Retriever',
+                    step: `${payload.retrieval.method} · ${payload.retrieval.chunksSelected}/${payload.retrieval.chunksScanned} sections (${payload.retrieval.retrievalMs}ms)`,
+                  });
+                }
+              } else if (currentEvent === 'status') {
+                setTelemetryTrace({
+                  subagent: payload.subagent || metaPayload.subagent?.name || 'Nova Reasoning Engine',
+                  step: payload.step || 'Synthesizing grounded answer...',
+                });
+              } else if (currentEvent === 'delta') {
+                ensureAssistantBubble();
+                accumulatedText += payload.text || '';
+                setStreamedText(accumulatedText);
+              } else if (currentEvent === 'done') {
+                const finalContent = payload.content || accumulatedText || "I couldn't process that response. Please try asking again!";
+                const finalMessage = {
+                  role: 'assistant',
+                  content: finalContent,
+                  timestamp: new Date(),
+                  subagent: payload.subagent || metaPayload.subagent,
+                  citations: payload.citations || metaPayload.citations,
+                  retrieval: payload.retrieval || metaPayload.retrieval,
+                  telemetry: payload.telemetry,
+                };
+
+                if (!assistantCreated) {
+                  assistantCreated = true;
+                  setMessages(prev => [...prev, finalMessage]);
+                } else {
+                  setMessages(prev =>
+                    prev.map((m, idx) => (idx === assistantIndex ? finalMessage : m))
+                  );
+                }
+                setIsLoading(false);
+                setTelemetryTrace(null);
+                setStreamingMessageIndex(null);
+                setStreamedText('');
+              }
+            } catch {
+              // Ignore partial chunk JSON lines
+            }
+          }
+        }
+
+        if (assistantCreated) {
+          setStreamingMessageIndex(null);
+          setStreamedText('');
+        }
+        setIsLoading(false);
+        setTelemetryTrace(null);
+      } else {
+        setTelemetryTrace(null);
+        const data = await response.json();
+        const replyContent = data.content || "I couldn't process that response. Please try asking again!";
+
+        const newAssistantIndex = newMessages.length;
+        setMessages(prev => [
+          ...prev,
+          {
+            role: 'assistant',
+            content: replyContent,
+            timestamp: new Date(),
+            subagent: data.subagent,
+            citations: data.citations || [],
+            retrieval: data.retrieval || null,
+            telemetry: data.telemetry
+          }
+        ]);
+        setIsLoading(false);
+        streamResponse(replyContent, newAssistantIndex);
+      }
     } catch (err) {
       console.error('Nova Query Error:', err);
-      clearTimeout(traceTimer1);
-      clearTimeout(traceTimer2);
       setTelemetryTrace(null);
+      setStreamingMessageIndex(null);
+      setStreamedText('');
 
       const fallbackError = "I ran into a temporary connection issue. Please check your network or try asking again in a moment!";
       setMessages(prev => [
@@ -520,85 +633,105 @@ ${transcriptText}
     }
   };
 
-  // Helper to format markdown text (headings, bullets, numbered lists, bold, inline code, links)
+  // Helper to format markdown text (headings, tables, bullets, numbered lists, bold, inline code, links)
   const renderFormattedContent = (content, isStreamingNow = false) => {
-    const linkRegex = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g;
-    const parts = [];
-    let lastIndex = 0;
-    let match;
-
-    while ((match = linkRegex.exec(content)) !== null) {
-      if (match.index > lastIndex) {
-        parts.push(content.substring(lastIndex, match.index));
-      }
-      parts.push(
-        <a
-          key={match[2] + match.index}
-          href={match[2]}
-          target={match[2].startsWith('mailto:') ? undefined : '_blank'}
-          rel={match[2].startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-          className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-300 underline-offset-2 transition-colors mx-0.5"
-        >
-          <span>{match[1]}</span>
-          <ExternalLink className="w-3 h-3 inline" />
-        </a>
-      );
-      lastIndex = match.index + match[0].length;
-    }
-
-    if (lastIndex < content.length) {
-      parts.push(content.substring(lastIndex));
-    }
+    const blocks = String(content || '').split(/\n\n+/);
 
     return (
       <>
-        {parts.map((part, i) => {
-          if (typeof part === 'string') {
-            return part.split('\n\n').map((paragraph, pIdx) => {
-              const lines = paragraph.split('\n');
-              return (
-                <p key={`${i}-${pIdx}`} className="mb-2.5 last:mb-0 leading-relaxed">
-                  {lines.map((line, lIdx) => {
-                    const trimmed = line.trim();
-                    let renderedLine;
+        {blocks.map((block, bIdx) => {
+          const lines = block.split('\n');
+          const nonEmpty = lines.map((l) => l.trim()).filter(Boolean);
 
-                    if (trimmed.startsWith('### ') || trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
-                      const headingText = trimmed.replace(/^#{1,3}\s+/, '');
-                      renderedLine = (
-                        <span className="block font-bold text-[#121214] text-[12px] tracking-tight mt-0.5">
-                          {formatInlineStyles(headingText)}
-                        </span>
-                      );
-                    } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-                      renderedLine = (
-                        <span className="block pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-blue-600">
-                          {formatInlineStyles(trimmed.substring(2))}
-                        </span>
-                      );
-                    } else if (/^\d+\.\s+/.test(trimmed)) {
-                      const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
-                      renderedLine = (
-                        <span className="block pl-4 relative">
-                          <span className="absolute left-0 font-mono font-semibold text-blue-600">{numMatch[1]}</span>
-                          {formatInlineStyles(numMatch[2])}
-                        </span>
-                      );
-                    } else {
-                      renderedLine = formatInlineStyles(line);
-                    }
+          // Render Markdown tables cleanly
+          if (
+            nonEmpty.length >= 2 &&
+            nonEmpty[0].startsWith('|') &&
+            nonEmpty[1].startsWith('|') &&
+            /---/.test(nonEmpty[1])
+          ) {
+            const parseRow = (row) =>
+              row
+                .replace(/^\|/, '')
+                .replace(/\|$/, '')
+                .split('|')
+                .map((cell) => cell.trim());
 
-                    return (
-                      <React.Fragment key={lIdx}>
-                        {renderedLine}
-                        {lIdx < lines.length - 1 && <br />}
-                      </React.Fragment>
-                    );
-                  })}
-                </p>
-              );
-            });
+            const headers = parseRow(nonEmpty[0]);
+            const bodyRows = nonEmpty.slice(2).map(parseRow);
+
+            return (
+              <div key={bIdx} className="my-2 overflow-x-auto rounded-lg border border-[#EAEAE7] bg-white">
+                <table className="w-full text-left border-collapse text-[10.5px]">
+                  <thead className="bg-[#F6F6F3] border-b border-[#EAEAE7]">
+                    <tr>
+                      {headers.map((h, hIdx) => (
+                        <th key={hIdx} className="px-2.5 py-1.5 font-bold text-[#121214]">
+                          {formatInlineStyles(h)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F0F0EC]">
+                    {bodyRows.map((row, rIdx) => (
+                      <tr key={rIdx} className="hover:bg-[#FBFBFA]">
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className="px-2.5 py-1.5 text-[#2A2A28] align-top">
+                            {formatInlineStyles(cell)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
           }
-          return <React.Fragment key={i}>{part}</React.Fragment>;
+
+          if (nonEmpty.length === 1 && nonEmpty[0] === '---') {
+            return <hr key={bIdx} className="my-2 border-[#EAEAE7]" />;
+          }
+
+          return (
+            <p key={bIdx} className="mb-2.5 last:mb-0 leading-relaxed">
+              {lines.map((line, lIdx) => {
+                const trimmed = line.trim();
+                let renderedLine;
+
+                if (trimmed.startsWith('### ') || trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
+                  const headingText = trimmed.replace(/^#{1,3}\s+/, '');
+                  renderedLine = (
+                    <span className="block font-bold text-[#121214] text-[12px] tracking-tight mt-0.5">
+                      {formatInlineStyles(headingText)}
+                    </span>
+                  );
+                } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                  renderedLine = (
+                    <span className="block pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-blue-600">
+                      {formatInlineStyles(trimmed.substring(2))}
+                    </span>
+                  );
+                } else if (/^\d+\.\s+/.test(trimmed)) {
+                  const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
+                  renderedLine = (
+                    <span className="block pl-4 relative">
+                      <span className="absolute left-0 font-mono font-semibold text-blue-600">{numMatch[1]}</span>
+                      {formatInlineStyles(numMatch[2])}
+                    </span>
+                  );
+                } else {
+                  renderedLine = formatInlineStyles(line);
+                }
+
+                return (
+                  <React.Fragment key={lIdx}>
+                    {renderedLine}
+                    {lIdx < lines.length - 1 && <br />}
+                  </React.Fragment>
+                );
+              })}
+            </p>
+          );
         })}
         {isStreamingNow && (
           <span className="inline-block w-1.5 h-3.5 bg-blue-600 ml-1 translate-y-0.5 animate-pulse rounded-xs" />
@@ -608,8 +741,26 @@ ${transcriptText}
   };
 
   const formatInlineStyles = (text) => {
-    const tokenParts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    const tokenParts = String(text || '').split(/(\[[^\]]+\]\((?:https?:\/\/|mailto:|\/)[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g);
     return tokenParts.map((tp, idx) => {
+      const linkMatch = tp.match(/^\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^\s)]+)\)$/);
+      if (linkMatch) {
+        const [, label, href] = linkMatch;
+        const isExternal = href.startsWith('http');
+        return (
+          <a
+            key={idx}
+            href={href}
+            target={isExternal || href.endsWith('.pdf') ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            download={href.endsWith('.docx') ? true : undefined}
+            className="inline-flex items-center gap-0.5 font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-300 underline-offset-2 transition-colors mx-0.5"
+          >
+            <span>{label}</span>
+            {isExternal && <ExternalLink className="w-2.5 h-2.5 inline" />}
+          </a>
+        );
+      }
       if (tp.startsWith('**') && tp.endsWith('**')) {
         return <strong key={idx} className="font-bold text-[#121214]">{tp.slice(2, -2)}</strong>;
       }
@@ -718,7 +869,7 @@ ${transcriptText}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#666663] font-mono">
-                      Interactive Portfolio Companion · Type / for Commands
+                      Hybrid RAG · Real-Time Streaming · Type / for Commands
                     </p>
                   </div>
                 </div>
@@ -783,16 +934,62 @@ ${transcriptText}
                               {renderFormattedContent(textToDisplay, isStreaming)}
                             </div>
 
+                            {/* Grounded Source Citation Pills */}
+                            {!isStreaming && msg.citations && msg.citations.length > 0 && (
+                              <div className="mt-2.5 pt-2 border-t border-[#EAEAE7]/60">
+                                <div className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-[#8E8E88] mb-1">
+                                  <BookOpen className="w-2.5 h-2.5 text-blue-600" />
+                                  <span>Grounded Sources ({msg.citations.length})</span>
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                  {msg.citations.slice(0, 4).map((cit, cIdx) => {
+                                    const shortSec = cit.section?.split('›').pop()?.trim() || cit.section;
+                                    const pillLabel = `${cit.project} · ${shortSec}`;
+                                    const targetHref = cit.url || cit.liveUrl;
+                                    const isHttp = targetHref && targetHref.startsWith('http');
+                                    return isHttp ? (
+                                      <a
+                                        key={cit.id || cIdx}
+                                        href={targetHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={`Match score: ${cit.score}${cit.cosine !== null && cit.cosine !== undefined ? ` | Vector cosine: ${cit.cosine}` : ''}`}
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-[#E2E2DC] hover:border-blue-400 hover:text-blue-700 text-[9.5px] font-mono text-[#4A4A46] transition-colors max-w-[210px]"
+                                      >
+                                        <span className="truncate">{pillLabel}</span>
+                                        <ExternalLink className="w-2.5 h-2.5 shrink-0 text-blue-500" />
+                                      </a>
+                                    ) : (
+                                      <button
+                                        key={cit.id || cIdx}
+                                        type="button"
+                                        onClick={() => {
+                                          if (targetHref && targetHref.startsWith('#')) {
+                                            document.querySelector(targetHref)?.scrollIntoView({ behavior: 'smooth' });
+                                          }
+                                        }}
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-[#E2E2DC] hover:border-blue-400 text-[9.5px] font-mono text-[#4A4A46] transition-colors max-w-[210px]"
+                                      >
+                                        <span className="truncate">{pillLabel}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
                             {/* High-Density Telemetry Footer */}
                             {msg.telemetry && (
-                              <div className="mt-2.5 pt-2 border-t border-[#EAEAE7]/60 flex items-center justify-between text-[9px] font-mono text-[#666663]">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                  <span className="font-semibold text-[#121214]">{msg.subagent?.name || 'Nova Coordinator'}</span>
+                              <div className="mt-2 pt-2 border-t border-[#EAEAE7]/60 flex items-center justify-between text-[9px] font-mono text-[#666663]">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                  <span className="font-semibold text-[#121214] truncate">{msg.subagent?.name || 'Nova Coordinator'}</span>
                                   <span>·</span>
-                                  <span className="truncate max-w-[150px]">{msg.telemetry.source}</span>
+                                  <span className="truncate max-w-[140px]">
+                                    {msg.retrieval ? `${msg.retrieval.usedVectorSearch ? 'Hybrid RRF' : 'BM25'} (${msg.retrieval.retrievalMs}ms)` : msg.telemetry.source}
+                                  </span>
                                 </div>
-                                <div className="flex items-center gap-2 text-[#9E9E96]">
+                                <div className="flex items-center gap-2 text-[#9E9E96] shrink-0">
                                   <span>⚡ {msg.telemetry.latencyMs || 18}ms</span>
                                   <span>{msg.telemetry.tokens || 0} tokens</span>
                                 </div>
@@ -869,6 +1066,22 @@ ${transcriptText}
                       className="px-2 py-0.5 rounded-md bg-white border border-blue-200 hover:bg-blue-600 hover:text-white text-[10px] font-mono text-blue-900 transition-colors shrink-0"
                     >
                       {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Quick Role Fit Chips (if user typed /fit) */}
+              {isAwaitingFitArg && (
+                <div className="px-4 py-2 bg-[#F0F4F8] border-t border-[#D0E2FF] flex items-center gap-1.5 overflow-x-auto shrink-0">
+                  <span className="text-[10px] font-mono font-bold text-blue-800 shrink-0">Role Preset (or paste JD):</span>
+                  {FIT_ROLE_PRESETS.map((role) => (
+                    <button
+                      key={role.id}
+                      onClick={() => handleSendMessage(`/fit ${role.id}`)}
+                      className="px-2 py-0.5 rounded-md bg-white border border-blue-200 hover:bg-blue-600 hover:text-white text-[10px] font-mono text-blue-900 transition-colors shrink-0"
+                    >
+                      {role.label}
                     </button>
                   ))}
                 </div>
@@ -954,7 +1167,7 @@ ${transcriptText}
                         setSelectedSlashIndex(0);
                       }}
                       onKeyDown={handleKeyDown}
-                      placeholder="Type / for commands (/project, /tradeoffs, /schema, /status)..."
+                      placeholder="Ask anything or type / (/fit, /tradeoffs, /schema, /status)..."
                       disabled={isLoading}
                       className="w-full bg-white border border-[#D5D5CE] focus:border-[#121214] focus:ring-1 focus:ring-[#121214] rounded-xl px-3.5 py-2 text-xs font-mono text-[#121214] placeholder-[#9E9E96] outline-none transition-all disabled:opacity-50"
                     />

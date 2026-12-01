@@ -7,6 +7,10 @@ export default defineConfig(({ mode }) => {
   for (const keyName of [
     'GEMINI_API_KEY',
     'GEMINI_API_KEY_2',
+    'GEMINI_API_KEY_3',
+    'GEMINI_API_KEY_4',
+    'GEMINI_API_KEY_5',
+    'GEMINI_API_KEY_3',
     'GEMINI_API_KEY_BACKUP',
     'GEMINI_API_KEYS',
     'GOOGLE_API_KEY',
@@ -40,9 +44,13 @@ export default defineConfig(({ mode }) => {
                   }
                   await handler(req, res)
                 } catch (e) {
-                  res.statusCode = 500
-                  res.setHeader('Content-Type', 'application/json')
-                  res.end(JSON.stringify({ error: e.message }))
+                  if (!res.headersSent) {
+                    res.statusCode = 500
+                    res.setHeader('Content-Type', 'application/json')
+                    res.end(JSON.stringify({ error: e.message }))
+                  } else if (!res.writableEnded) {
+                    res.end()
+                  }
                 }
               })
             } else {

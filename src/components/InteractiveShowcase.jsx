@@ -50,7 +50,7 @@ export default function InteractiveShowcase() {
   const [finmateMode, setFinmateMode] = useState('dinner'); // 'dinner' | 'coffee'
 
   // Spaces State
-  const [activeSpace, setActiveSpace] = useState('eng'); // 'eng' | 'gaming' | 'tax'
+  const [activeSpace, setActiveSpace] = useState('coding'); // 'coding' | 'gaming' | 'learning'
 
   // GiftVerse State
   const [giftStage, setGiftStage] = useState(1); // 1, 2, 3 (unboxed)
@@ -175,7 +175,7 @@ export default function InteractiveShowcase() {
                     </a>
                   ) : (
                     <span className="px-3 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
-                      Google APM Spec
+                      APM PRD Spec
                     </span>
                   )}
 
@@ -234,30 +234,30 @@ export default function InteractiveShowcase() {
                   {project.id === 'sentinel' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">Mock Channel: #team-standup</span>
+                        <span className="text-[#666663]">Workspace: FinTech App · Today's discussion (not saved)</span>
                         <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                          Silent Listener Active
+                          Silent Mode Active
                         </span>
                       </div>
 
-                      {/* Mock Standup Event */}
+                      {/* Mock Discussion Context */}
                       <div className="p-3 rounded-lg bg-[#F8F8F6] border border-[#EAEAE7] text-xs space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
-                          <strong className="text-[#121214]">Lead Engineer (Alex)</strong>
-                          <span className="font-mono text-[10px] text-[#9E9E96]">10:02 AM Standup</span>
+                          <strong className="text-[#121214]">Sarah (Today's Discussion · Unsaved)</strong>
+                          <span className="font-mono text-[10px] text-[#9E9E96]">Silent Context</span>
                         </div>
-                        <p className="text-[#4A4A46]">"Database migration v2 is complete. Merged to staging, zero blockers."</p>
+                        <p className="text-[#4A4A46]">"Sarah: I've completed the database migration."</p>
                       </div>
 
-                      {/* Actual Telemetry Ground Truth */}
+                      {/* Actual Confirmed Project State */}
                       <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200/80 text-xs font-mono space-y-1">
                         <div className="text-amber-900 font-bold text-[11px] flex items-center gap-1.5">
                           <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Actual Git & DB Telemetry State:</span>
+                          <span>Confirmed Project State (PostgreSQL):</span>
                         </div>
                         <p className="text-amber-800 text-[11px]">
-                          PostgreSQL PR #142: 2 schema migration locks still pending execution.
+                          Task "Database Migration" (Sarah) = Open · Project State Migration = In Progress
                         </p>
                       </div>
 
@@ -268,7 +268,7 @@ export default function InteractiveShowcase() {
                           className="px-3.5 py-2 rounded-lg bg-[#121214] hover:bg-black text-white text-xs font-mono font-semibold transition-all active:scale-95 flex items-center gap-1.5 shadow-sm"
                         >
                           <Terminal className="w-3.5 h-3.5" />
-                          <span>Simulate Query: /sentinel audit auth-v2</span>
+                          <span>Ask Sentinel: "What's the status of Sarah's migration?"</span>
                         </button>
 
                         {sentinelQueried && (
@@ -290,17 +290,17 @@ export default function InteractiveShowcase() {
                         >
                           <div className="flex items-center gap-1.5 text-blue-700 font-bold text-[11px]">
                             <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
-                            <span>DRIFT DETECTED BY SENTINEL AUDITOR:</span>
+                            <span>SAID-VS-CONFIRMED DRIFT SURFACED:</span>
                           </div>
                           <p className="text-[11px] leading-relaxed">
-                            <strong>Said:</strong> "Auth migration v2 complete"<br />
-                            <strong>Observed Telemetry:</strong> 2 schema locks pending in Git commit #8f21a<br />
-                            <strong>Principle Enforced:</strong> Sentinel sent zero unprompted pings to Slack; conflict surfaced only when queried.
+                            <strong>Reported (Today):</strong> "I've completed the database migration."<br />
+                            <strong>Confirmed State:</strong> Task still <code>Open</code> (Due Aug 22 · Sprint Planning)<br />
+                            <strong>Confirmation Gate:</strong> Sentinel stayed silent until asked and waits for <em>"Yes, apply it"</em> before changing state.
                           </p>
                         </motion.div>
                       ) : (
                         <p className="text-[11px] font-mono text-[#9E9E96] italic">
-                          Click the button above to simulate how an engineer or PM interrogates Sentinel on-demand.
+                          Click above to test how Sentinel reconciles verbal discussion against confirmed state only when asked.
                         </p>
                       )}
                     </div>
@@ -378,23 +378,23 @@ export default function InteractiveShowcase() {
                   {project.id === 'spaces' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">Context Firewall Middleware</span>
+                        <span className="text-[#666663]">Context Firewall · 44-Item Shared Catalog</span>
                         <span className="text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                          3 Isolated Vector Stores
+                          Isolated Space Partitions
                         </span>
                       </div>
 
                       {/* Space Switcher */}
                       <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                         <button
-                          onClick={() => setActiveSpace('eng')}
+                          onClick={() => setActiveSpace('coding')}
                           className={`p-2 rounded-lg border text-left transition-all ${
-                            activeSpace === 'eng'
+                            activeSpace === 'coding'
                               ? 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold shadow-xs'
                               : 'bg-white text-[#666663] border-[#EAEAE7]'
                           }`}
                         >
-                          💻 Engineering
+                          💻 Coding
                         </button>
                         <button
                           onClick={() => setActiveSpace('gaming')}
@@ -404,54 +404,54 @@ export default function InteractiveShowcase() {
                               : 'bg-white text-[#666663] border-[#EAEAE7]'
                           }`}
                         >
-                          🎮 Gaming / Weekend
+                          🎮 Gaming
                         </button>
                         <button
-                          onClick={() => setActiveSpace('tax')}
+                          onClick={() => setActiveSpace('learning')}
                           className={`p-2 rounded-lg border text-left transition-all ${
-                            activeSpace === 'tax'
+                            activeSpace === 'learning'
                               ? 'bg-amber-50 text-amber-900 border-amber-300 font-semibold shadow-xs'
                               : 'bg-white text-[#666663] border-[#EAEAE7]'
                           }`}
                         >
-                          📊 Finance / Tax
+                          🎓 Learning
                         </button>
                       </div>
 
                       {/* Simulated Feed */}
                       <div className="p-3.5 rounded-lg bg-[#F8F8F6] border border-[#EAEAE7] space-y-2 text-xs font-mono">
                         <div className="flex items-center justify-between text-[11px] pb-1 border-b border-[#EAEAE7]">
-                          <span className="text-[#121214] font-semibold">Active Feed Telemetry</span>
+                          <span className="text-[#121214] font-semibold">Ranked Feed &amp; Search (“best tutorials”)</span>
                           <span className="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded border border-[#EAEAE7]">
-                            Partition: {activeSpace.toUpperCase()}
+                            Space: {activeSpace.toUpperCase()}
                           </span>
                         </div>
                         <ul className="space-y-1.5 text-[#4A4A46] text-[11px]">
-                          {activeSpace === 'eng' && (
+                          {activeSpace === 'coding' && (
                             <>
-                              <li>▹ "Attention Is All You Need — Paper Breakdown"</li>
-                              <li>▹ "PostgreSQL RPC Concurrency Benchmarks"</li>
-                              <li>▹ "Distributed Vector Search Latency Architecture"</li>
+                              <li>▹ "Go Concurrency Explained" · ByteForge</li>
+                              <li>▹ "System Design Fundamentals" · ScaleRoom</li>
+                              <li>▹ "Clean Architecture in Practice" · ScaleRoom</li>
                             </>
                           )}
                           {activeSpace === 'gaming' && (
                             <>
-                              <li>▹ "Elden Ring DLC Boss Speedrun Analysis (4K)"</li>
-                              <li>▹ "Lo-Fi Beats for Late Night Coding Sessions"</li>
-                              <li>▹ "Mechanical Keyboard Switch Sound Test"</li>
+                              <li>▹ "Valorant Competitive Guide" · AimLab TV</li>
+                              <li>▹ "Esports Highlights of the Week" · ClutchCast</li>
+                              <li>▹ "Best Valorant Aim Tutorials" · AimLab TV</li>
                             </>
                           )}
-                          {activeSpace === 'tax' && (
+                          {activeSpace === 'learning' && (
                             <>
-                              <li>▹ "FY2026 Section 80C Deduction Worksheet"</li>
-                              <li>▹ "HSA Contribution Limit Guidelines & Strategy"</li>
-                              <li>▹ "Quarterly Invoicing Reconciliation Ledger"</li>
+                              <li>▹ "Linear Algebra for Machine Learning" · Prof. Anita Rao</li>
+                              <li>▹ "How Transformers Actually Work" · DeepDive</li>
+                              <li>▹ "A 12-Week ML Study Plan" · OpenLearn</li>
                             </>
                           )}
                         </ul>
                         <div className="pt-2 border-t border-[#EAEAE7] text-[10px] text-emerald-700 font-semibold flex items-center gap-1.5">
                           <Check className="w-3 h-3 text-emerald-600" />
-                          <span>Firewall Guarantee: Weekend gaming behavior never pollutes Monday engineering feed.</span>
+                          <span>Firewall Guarantee: Weekend gaming activity never contaminates Coding or Learning feeds, search, or Space AI.</span>
                         </div>
                       </div>
                     </div>
@@ -721,7 +721,7 @@ export default function InteractiveShowcase() {
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                               <span className="font-bold text-xs">Scenario A: Normal Workflow</span>
                             </div>
-                            <div className="text-[10px] opacity-75 mt-0.5">Read-Only Query · PES Hash S102 Verified</div>
+                            <div className="text-[10px] opacity-75 mt-0.5">Authorized Tool Call · PES Hash S102 Verified</div>
                           </button>
 
                           <button

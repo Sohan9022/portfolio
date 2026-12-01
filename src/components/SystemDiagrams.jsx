@@ -116,26 +116,41 @@ export default function SystemDiagram({ projectId }) {
           <div className="flex items-center justify-between text-[11px] text-[#666663] mb-3 pb-2 border-b border-[#EAEAE7]">
             <span className="flex items-center gap-1.5">
               <Shield className="w-3 h-3 text-blue-600 animate-pulse" />
-              SYSTEM LOGIC: CONTEXTUAL TELEMETRY FIREWALL
+              SYSTEM LOGIC: CONTEXT FIREWALL &amp; SIGNAL PARTITIONING
             </span>
             <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">
-              1 Account · 3 Vector Spaces
+              1 Account · Isolated Contexts
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <motion.div 
               whileHover={{ y: -2 }}
-              className="p-3 rounded-lg bg-white border border-[#EAEAE7] hover:border-emerald-300 transition-all"
+              className="p-3 rounded-lg bg-white border border-[#EAEAE7] hover:border-amber-300 transition-all"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-bold text-[#121214]">Engineering Space</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
-                  Vector Store A
+                <span className="text-[11px] font-bold text-[#121214]">🎓 Learning Space</span>
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                  Context Partition A
                 </span>
               </div>
               <p className="text-[10px] text-[#666663] leading-relaxed">
-                Telemetry: Code commits, system design papers, technical feeds
+                Signals: AI, Machine Learning, Math courses, study plans &amp; Space AI goal
+              </p>
+            </motion.div>
+
+            <motion.div 
+              whileHover={{ y: -2 }}
+              className="p-3 rounded-lg bg-white border border-[#EAEAE7] hover:border-emerald-300 transition-all"
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-bold text-[#121214]">💻 Coding Space</span>
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                  Context Partition B
+                </span>
+              </div>
+              <p className="text-[10px] text-[#666663] leading-relaxed">
+                Signals: Go concurrency, System Design, DSA, Java &amp; Backend architecture
               </p>
             </motion.div>
 
@@ -144,35 +159,20 @@ export default function SystemDiagram({ projectId }) {
               className="p-3 rounded-lg bg-white border border-[#EAEAE7] hover:border-indigo-300 transition-all"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-bold text-[#121214]">Weekend / Gaming</span>
+                <span className="text-[11px] font-bold text-[#121214]">🎮 Gaming &amp; Music</span>
                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold">
-                  Vector Store B
+                  Zero Bleed to Work
                 </span>
               </div>
               <p className="text-[10px] text-[#666663] leading-relaxed">
-                Telemetry: Gaming streams, music, casual media (Zero bleed to A)
-              </p>
-            </motion.div>
-
-            <motion.div 
-              whileHover={{ y: -2 }}
-              className="p-3 rounded-lg bg-white border border-[#EAEAE7] hover:border-amber-300 transition-all"
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-bold text-[#121214]">Finance & Tax</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
-                  Vector Store C
-                </span>
-              </div>
-              <p className="text-[10px] text-[#666663] leading-relaxed">
-                Telemetry: Audited ledgers, tax filings, sensitive records
+                Signals: Valorant, Esports, Indie &amp; Lo-Fi playlists (isolated from Coding/Learning)
               </p>
             </motion.div>
           </div>
 
           <div className="mt-3 text-[10px] text-center text-[#666663] pt-2 border-t border-[#EAEAE7] flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Context Firewall intercepts and partitions telemetry tokens before recommendation models update.</span>
+            <span>Context Firewall scopes feed ranking, search, Space AI &amp; notifications by Space ID (pre-retrieval partition in V1).</span>
           </div>
         </div>
       );
@@ -249,15 +249,15 @@ export default function SystemDiagram({ projectId }) {
               className="p-3 rounded-lg bg-white border border-[#EAEAE7]"
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] text-[#9E9E96] font-bold">01. PASSIVE STREAM</span>
+                <span className="text-[10px] text-[#9E9E96] font-bold">01. SILENT CONTEXT</span>
                 <span className="flex items-center gap-0.5">
                   <span className="w-1 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
                   <span className="w-1 h-3 bg-emerald-500 rounded-full animate-pulse delay-75"></span>
                   <span className="w-1 h-1.5 bg-emerald-400 rounded-full animate-pulse delay-150"></span>
                 </span>
               </div>
-              <div className="text-[11px] font-semibold text-[#121214]">Standups & Commits</div>
-              <p className="text-[10px] text-[#666663] mt-1">Listens without sending unprompted Slack messages</p>
+              <div className="text-[11px] font-semibold text-[#121214]">Explicit Input & Notes</div>
+              <p className="text-[10px] text-[#666663] mt-1">Holds unsaved discussion with zero unprompted pings</p>
             </motion.div>
 
             <motion.div 
@@ -265,11 +265,11 @@ export default function SystemDiagram({ projectId }) {
               className="p-3 rounded-lg bg-white border border-[#EAEAE7]"
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] text-[#9E9E96] font-bold">02. MEMORY LOG</span>
+                <span className="text-[10px] text-[#9E9E96] font-bold">02. RELATIONAL STORE</span>
                 <Lock className="w-3 h-3 text-slate-400" />
               </div>
-              <div className="text-[11px] font-semibold text-[#121214]">Immutable Store</div>
-              <p className="text-[10px] text-[#666663] mt-1">Records stated commitments, timelines, and rationale</p>
+              <div className="text-[11px] font-semibold text-[#121214]">PostgreSQL Memory</div>
+              <p className="text-[10px] text-[#666663] mt-1">Separates confirmed state, reported claims & history</p>
             </motion.div>
 
             <motion.div 
@@ -281,7 +281,7 @@ export default function SystemDiagram({ projectId }) {
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
               </div>
               <div className="text-[11px] font-semibold text-blue-900">"Said vs Confirmed"</div>
-              <p className="text-[10px] text-blue-700 mt-1 font-medium">Surfaces drift only when a human explicitly asks</p>
+              <p className="text-[10px] text-blue-700 mt-1 font-medium">Surfaces drift & requests confirmation when asked</p>
             </motion.div>
           </div>
         </div>

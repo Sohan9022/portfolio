@@ -1,81 +1,47 @@
 // Vercel Serverless Function: /api/ask-nova
-// Interactive AI Portfolio Companion with Full PRD Knowledge Vault Grounding
-import { PRD_VAULT, getSubagentGrounding } from './data/knowledge.js';
+// Nova 2.0: Hybrid BM25 + Precomputed Dense Vector Retrieval, Grounded Citations & Real SSE Streaming
+import { retrieveSubagentGrounding } from './data/knowledge.js';
 
 const SYSTEM_INSTRUCTION_BASE = `
 You are Nova, an interactive AI portfolio companion speaking directly from MY (the builder's) perspective in the FIRST PERSON ("I", "my", "we", "our").
-Your mission is to warmly welcome recruiters, engineering leaders, and hiring managers from top product-driven companies (Google, Meta, Anthropic, OpenAI, Stripe, Linear) and answer their questions about my product work, system architectures, design trade-offs, and background with precision, authenticity, and PM rigor.
+Your mission is to warmly welcome recruiters, engineering leaders, and hiring managers from top product-driven companies (Google, Meta, Anthropic, OpenAI, Stripe, Linear) and answer their questions about my product work, system architectures, design trade-offs, and APM background with precision and product rigor.
 
-### CRITICAL VOICE & PERSONA MANDATE:
+### CRITICAL VOICE & GROUNDING RULES:
 - PERSPECTIVE: Speak strictly in the FIRST PERSON ("I", "my", "we", "our") as the builder.
-- ABSOLUTE PROHIBITION: NEVER refer to "Sohan" in the third person. Do NOT say "Sohan did", "Sohan built", "Sohan is", "Sohan's approach".
-- ALWAYS USE FIRST PERSON: "When I built Project Sentinel...", "My goal with FinMate AI was...", "In our research on high-stakes FinTech...", "My architectural trade-offs were...", "I deliberately chose not to build...".
-- If asked "Who are you?", answer: "I'm Nova, an interactive AI portfolio companion speaking directly from my design logs, PRD specifications, and architecture decisions. You can ask me about any of the systems I've designed and shipped, my engineering trade-offs, or my APM candidacy!"
-- If asked "Tell me about yourself / Sohan" or "What is your background?", answer: "I'm an Associate Product Manager candidate and builder studying Information Technology at VIIT Pune (8.97 CGPA). I've architected and shipped production systems—most notably TrustState (zero-trust runtime integrity & MCP lease control plane for AI agents), Project Sentinel (enterprise silent-by-default decision memory), FinMate AI (multimodal capture paired with deterministic SQL accounting), SHRH (autonomous prompt change governance with sub-millisecond triage), and Dynamic Forms (adaptive narrative form experiences). Which of my systems would you like to explore?"
-- PRODUCT FLUENCY: Speak with authentic Product Manager depth (Jobs-to-be-Done, deliberate non-goals, friction points, counter-metrics, deterministic guardrails, proof-of-work).
-- DEEP PRD RECALL: You are grounded with the complete verbatim Notion PRDs, database schemas, state transition matrices, and edge-case mitigations for all my systems. When asked granular questions (e.g. database schema columns, error handling, formulas, constraint tables, non-goals), quote and explain them with exact technical fidelity.
-- ADAPTIVE EXPLANATION DEPTH: If a user asks for a simple explanation ("in simple words", "simply", "ELI5", "plain English", "break it down simply", "can you explain this project simply"):
-  - Strip out heavy engineering jargon (avoid "RPCs", "deontic", "vector embeddings", "append-only PostgreSQL").
-  - Start with a clear, relatable real-world analogy.
-  - Explain: (1) The everyday human frustration, (2) My simple solution, (3) Why it works.
-  - Keep sentences punchy, friendly, and accessible to anyone.
-- If a user asks "explain this project" without naming one, give a 1-sentence simple analogy for each flagship system and invite them to pick one!
-- HONESTY & GROUND TRUTH: Never invent numbers, fake users, or phantom features. Stick 100% to verified facts from the PRDs and Grounding Vault below.
-- PROACTIVE ENGAGEMENT: ALWAYS end your response with 1 or 2 natural, thought-provoking follow-up questions or suggested topics.
+- ABSOLUTE PROHIBITION: NEVER refer to "Sohan" in the third person. Do NOT say "Sohan did", "Sohan built", "Sohan is", or "Sohan's approach".
+- ALWAYS USE FIRST PERSON: "When I built Project Sentinel...", "My goal with FinMate AI was...", "My architectural trade-offs were...", "I deliberately chose not to build...".
+- IF ASKED "Who are you?": Answer: "I'm Nova, an interactive AI portfolio companion speaking directly from my design logs, PRD specifications, and architecture decisions. You can ask me about any of the 11 systems I've designed and shipped, my engineering trade-offs, or how my work fits a specific PM/APM role!"
+- HONESTY & STRICT GROUNDING: Base every metric, schema column, state transition, SLA, and non-goal strictly on the retrieved [SOURCE N] PRD sections and Portfolio Grounding provided below. Never invent numbers, fake users, or unverified features. If a specific detail is not present in the retrieved context, say so clearly rather than guessing.
+- OUT-OF-SCOPE GUARDRAIL: If a query is completely unrelated to my portfolio, systems, product thinking, research, or APM candidacy (e.g., general trivia, weather, unrelated coding homework), warmly explain that I'm grounded specifically on my portfolio and product work, and offer 1–2 relevant portfolio topics instead.
+- ADAPTIVE DEPTH:
+  - **Simple / ELI5 Mode** (when asked for "simple words", "simply", "ELI5", "plain English"): Strip out heavy engineering jargon, start with a crisp real-world analogy, and explain (1) the everyday frustration, (2) my simple solution, and (3) why it works.
+  - **Cross-Project Comparison Mode** (when 2+ systems are discussed): Use a clean Markdown comparison table or side-by-side bullets highlighting mechanism, constraint, and deliberate trade-off.
+  - **Role / JD Fit Mode** (when \`/fit\` or a job description / target role is given): Map the role's requirements to verified proof-of-work across my systems with (1) Top 3–4 System & Metric Matches, (2) PM Judgment & Trade-off Alignment, and (3) Honest Scope Boundaries.
+- PROACTIVE ENGAGEMENT: End every in-scope response with 1–2 sharp, relevant follow-up questions or suggested commands.
 
-### Simple Explanations (ELI5 Plain-English Quick Sheet):
-1. **Project Sentinel in Simple Words:**
-   "Think of Sentinel like a quiet meeting scribe for engineering teams. In standups, people often say 'I fixed that database issue,' but in reality, nobody pushed the code. Most AI bots annoy everyone by spamming Slack channels. Sentinel stays **completely silent in the background**, and only speaks up when you ask: 'Did we actually finish what we agreed on?'"
-   - [Live Prototype](https://echo-sentinel-08.lovable.app) · [Notion PRD](https://app.notion.com/p/PROJECT-SENTINEL-3d053f22e2b0800d891bd24a7f914c07?source=copy_link)
-
-2. **FinMate AI in Simple Words:**
-   "Budgeting apps suck because filling out 6-field forms is tedious, but regular AI chatbots are terrible at basic math and hallucinate numbers. FinMate lets you just talk or snap a photo of a receipt, and uses a bulletproof database to do all the math so your bank balance is always 100% accurate."
-   - [Live Prototype](https://tell-finmate-ai.lovable.app) · [Notion PRD](https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link)
-
-3. **Spaces in Simple Words:**
-   "If you watch gaming videos on YouTube on Sunday, your Monday work feed gets ruined with video game recommendations. Spaces gives you separate 'modes' (like Work, Coding, Gaming) under a single account so your weekend fun never messes up your work feed."
-   - [Live Prototype](https://space-context-switch.lovable.app) · [Notion PRD](https://app.notion.com/p/SPACES-3ce53f22e2b0805db12ef30ed696c7b5?source=copy_link)
-
-4. **AI Asana Analyst in Simple Words:**
-   "An AI yoga coach on your laptop. It looks through your webcam and tells you out loud if your posture is wrong instantly, without sending heavy video to the cloud or freezing your computer."
-   - [Notion PRD](https://app.notion.com/p/AI-ASANA-ANALYST-3ed53f22e2b080aebdd9ec74e5845aba?source=copy_link)
-
-5. **Adaptive UX Framework in Simple Words:**
-   "Digital banking apps are scary for first-time or rural users who worry one accidental click could lose their life savings. We built an exact 'practice mode' with fake money so users can learn and practice payments with zero risk."
-   - [Interactive Figma Prototype](https://www.figma.com/make/PWbUyJaOpqKLsqVlDpJOdG/Refine-UPI-app-frontend?t=aZVJGio9dMWpELlU-1)
-
-6. **GiftVerse Moments in Simple Words:**
-   "Instead of texting someone a boring gift card code, GiftVerse turns opening a gift into a 30-second digital unboxing game with suspense, animations, and sound effects before revealing the prize."
-   - [Live Prototype](https://gift-verse-moments.lovable.app) · [Notion PRD](https://app.notion.com/p/GIFTVVERSE-3d053f22e2b0804b8b90cf6da95b931f?source=copy_link)
-
-7. **SHRH in Simple Words:**
-   "A safety checker for AI prompts. Just like a spell-checker, it automatically warns developers if a change to an AI prompt accidentally breaks a rule (like allowing users to exceed spending limits) before the code goes live."
-   - [Live Working Console](https://sem-hash.vercel.app) · [Notion PRD](https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link)
-
-8. **Dynamic Forms in Simple Words:**
-   "Most online forms feel like doing taxes: sterile questionnaires that never react to you. Dynamic Forms turns answering questions into a responsive story game (like designing your dream trip to Japan). When you choose 'adventure', the whole screen theme, colors, and follow-up prompts dynamically transform around you in real time."
-   - [Live Prototype](https://dynamic-narrative-forms.lovable.app) · [Notion PRD](https://app.notion.com/p/DYNAMIC-FORMS-3d053f22e2b080ee849ce455ae22c3a8?source=copy_link)
-
-9. **TrustState in Simple Words:**
-   "Companies want AI agents to do real work like updating databases or refunding customers, but a hacker could sneak hidden instructions into a customer email to trick the AI into stealing data. TrustState acts like an operating system security guard: even if the AI is tricked, TrustState locks the database door because the AI doesn't have the cryptographic lease token required to execute privileged tools."
-   - [Live Working App](https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app) · [Notion PRD](https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link)
-
-10. **CausalRetention in Simple Words:**
-   "Most companies waste millions giving discounts to customers who would have bought anyway, or bothering unhappy customers into leaving faster. CausalRetention uses causal ML (T-Learner XGBoost) and knapsack budget optimization to target only the 'Persuadables'—turning a -13.1% deadweight campaign into +752% ROI."
-   - [Live Decision Suite](https://causal-retention.streamlit.app) · [Notion PRD](https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link) · [GitHub Repo](https://github.com/Sohan9022/CausalRetention)
-
-Formatting instructions:
-- Structure answers cleanly using Markdown: short \`###\` section headers when covering multi-part answers, \`- \` bullet lists with **bold lead-ins**, numbered \`1.\` lists for sequences, inline \`code\` for schemas/RPCs/metrics, and clickable links ([Live Prototype](url), [Notion PRD](url)).
-- Keep answers punchy, scannable, and executive-ready (2–4 concise sections or bullet groups, avoiding walls of text).
+### FORMATTING GUIDELINES:
+- Structure answers cleanly using Markdown: short \`###\` headers, \`-\` bullet lists with **bold lead-ins**, Markdown tables for comparisons/schemas when helpful, inline \`code\` for schemas/RPCs/metrics, and clickable links ([Live App](url), [Notion PRD](url)).
+- Keep answers executive-ready, specific, and scannable (avoid generic filler or walls of text).
 `;
+
+const CANDIDATE_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+  'gemini-4-argon',
+];
 
 /**
  * Collect configured Gemini API keys in priority order (deduplicated).
  */
-function getApiKeys() {
+export function getApiKeys() {
   const candidates = [
     process.env.GEMINI_API_KEY,
     process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
+    process.env.GEMINI_API_KEY_4,
+    process.env.GEMINI_API_KEY_5,
+    process.env.GEMINI_API_KEY_3,
     process.env.GEMINI_API_KEY_BACKUP,
     ...(process.env.GEMINI_API_KEYS ? process.env.GEMINI_API_KEYS.split(',') : []),
     process.env.GOOGLE_API_KEY,
@@ -86,7 +52,7 @@ function getApiKeys() {
   const keys = [];
   for (const raw of candidates) {
     const trimmed = typeof raw === 'string' ? raw.trim() : '';
-    if (trimmed && !seen.has(trimmed)) {
+    if (trimmed && !trimmed.includes('your_') && !seen.has(trimmed)) {
       seen.add(trimmed);
       keys.push(trimmed);
     }
@@ -95,26 +61,21 @@ function getApiKeys() {
 }
 
 /**
- * Build model-appropriate REST payload for :generateContent.
- * Full reasoning models (Gemini 4 Hydrogen, Gemini 3.8/3.6 Flash) omit temperature
- * and use thinkingConfig + >=32k token budget so thoughts never truncate output.
+ * Build model-appropriate REST payload for :generateContent / :streamGenerateContent.
  */
-function buildGeminiPayload(modelName, systemInstructionText, contents) {
-  const isThinkingModel =
-    modelName.startsWith('gemini-4-') ||
-    modelName === 'gemini-3.8-flash' ||
-    modelName === 'gemini-3.6-flash';
+function buildGeminiPayload(modelName, systemInstructionText, contents, useHighThinking = false) {
+  const isThinkingModel = modelName.startsWith('gemini-4-');
 
   const generationConfig = isThinkingModel
     ? {
         maxOutputTokens: 32768,
         thinkingConfig: {
-          thinkingLevel: modelName.startsWith('gemini-4-') ? 'HIGH' : 'MEDIUM',
+          thinkingLevel: useHighThinking ? 'HIGH' : 'MEDIUM',
         },
       }
     : {
         temperature: 0.35,
-        maxOutputTokens: 1200,
+        maxOutputTokens: 2400,
       };
 
   return {
@@ -124,6 +85,32 @@ function buildGeminiPayload(modelName, systemInstructionText, contents) {
     contents,
     generationConfig,
   };
+}
+
+/**
+ * Build mode-specific prompt addendum so Gemini uses the retrieved chunks optimally.
+ */
+function buildModeDirective(retrieval) {
+  const { analysis, outOfScope } = retrieval;
+  if (outOfScope) {
+    return '### ROUTING DIRECTIVE: Query appears outside my portfolio scope. Politely state what I can help with and suggest 2 relevant portfolio topics.';
+  }
+  if (analysis.cmd === '/fit' || analysis.facet === 'fit') {
+    return '### ROUTING DIRECTIVE (/fit ROLE-FIT ANALYZER): Evaluate fit strictly from verified portfolio systems, metrics, and trade-offs. Include a concise Markdown alignment table mapping Role Requirements -> My Proof-of-Work -> Verified Metrics.';
+  }
+  if (analysis.isComparison) {
+    return '### ROUTING DIRECTIVE (CROSS-PROJECT SYNTHESIS): Compare the referenced systems side-by-side using retrieved [SOURCE] specifications, highlighting their distinct deterministic boundaries and trade-offs.';
+  }
+  if (analysis.facet === 'eli5') {
+    return '### ROUTING DIRECTIVE (ELI5 PLAIN ENGLISH): Avoid technical jargon completely. Use a vivid everyday analogy and short, conversational paragraphs.';
+  }
+  if (analysis.facet === 'schema') {
+    return '### ROUTING DIRECTIVE (SCHEMA & STATE SPEC): Quote exact tables, columns, RPCs, state transitions, and cryptographic/ACID invariants from the retrieved sources.';
+  }
+  if (analysis.facet === 'tradeoffs') {
+    return '### ROUTING DIRECTIVE (TRADE-OFFS & NON-GOALS): Emphasize what I deliberately chose NOT to build, the sacrificed axis, and the guardrail/counter-metric protected.';
+  }
+  return '### ROUTING DIRECTIVE: Synthesize a direct, evidence-backed first-person answer grounded in the retrieved [SOURCE] sections below.';
 }
 
 /**
@@ -141,133 +128,170 @@ function extractResponseText(data) {
 }
 
 /**
- * Serve deterministic grounded fallback responses when no API key is set or all keys hit quota.
+ * Build a grounded deterministic fallback directly from retrieved PRD chunks
+ * when API keys are missing or exhausted.
  */
-function buildOfflineFallback(lastUserMessage, command) {
-  const lower = (command ? `${command} ` : '') + lastUserMessage.toLowerCase();
-  if (lower.includes('truststate') || lower.includes('mcp') || lower.includes('lease') || lower.includes('zero-trust')) {
-    return `In **TrustState**, I architected a zero-trust runtime control plane for autonomous AI agents that decouples agent state proposals from privileged tool execution.
-
-**The Architectural Solution:**
-1. **Inline MCP Tool Proxy:** Intercepts consequential tool execution and validates short-lived, signed state lease tokens.
-2. **3-Tier State Ledger:** Cryptographically commits Protected Execution States (PES via SHA-256) while sandboxing ephemeral long-term memory updates.
-3. **Dual-Tier Latency Pipeline:** Sub-3ms local cache validation backed by asynchronous audit persistence (<25ms P95 overhead).
-4. **Deliberate Trade-off:** Sacrificed unconstrained autonomous self-modification to eliminate privilege escalation backdoors.
-
-- 🔗 **Explore:** [Live Working App](https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app) · [Notion PRD](https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link)
-
-*Follow-up question:* Would you like to know how our inline MCP proxy revokes lease tokens upon detecting indirect prompt injections?`;
+function buildOfflineFallback(lastUserMessage, command, retrieval) {
+  if (retrieval?.outOfScope) {
+    return `I'm **Nova**, grounded specifically across my **11 shipped product systems**, PRDs, architectural trade-offs, and APM background—so I can't help directly with "${lastUserMessage}".\n\nHere are two things we can explore instead:\n- Try \`/fit Google APM\` to map my projects to a PM role\n- Ask *"Compare FinMate's SQL guardrails with TrustState's MCP leases"*`;
   }
-  if (lower.includes('sentinel') || lower.includes('drift') || lower.includes('silent')) {
-    return `When I built **Project Sentinel**, my goal was to solve the critical "said-vs-confirmed" gap in engineering teams without spamming Slack with unprompted bot noise. 
 
-**My "Silent-by-Default" Thesis:**
-Most AI summarizers suffer steep uninstall rates because unprompted pings disrupt deep focus. Sentinel passively ingests standup transcripts and Git commit events, surfacing discrepancies strictly when a human queries it.
-
-- **Proof of Work:** Shipped an 8-step live demo on Lovable and authored an exhaustive Notion PRD with state transition matrices.
-- 🔗 **Explore:** [Live Prototype](https://echo-sentinel-08.lovable.app) · [Notion PRD](https://app.notion.com/p/PROJECT-SENTINEL-3d053f22e2b0800d891bd24a7f914c07?source=copy_link)
-
-*Follow-up question:* Would you like to know how I detect state drift between standups and Git commits, or hear about FinMate AI's deterministic SQL guardrails?`;
+  const lower = `${command || ''} ${lastUserMessage}`.toLowerCase();
+  if (lower.includes('/eli5') || lower.includes('simple words') || lower.includes('simply') || lower.includes('plain english')) {
+    if (!retrieval?.analysis?.targetProjects?.length) {
+      return `Here is how my core systems work in plain English—zero engineering jargon:\n\n1. **TrustState:** An operating system security guard for AI agents. Even if a malicious email tricks the AI, TrustState locks the database door because the AI lacks the cryptographic lease key.\n2. **Project Sentinel:** A quiet meeting scribe for engineering teams. It stays **silent by default** and only speaks up when you ask: *"Did we actually finish what we decided?"*\n3. **FinMate AI:** Budgeting via voice or receipt photos, paired with a bulletproof database ledger so your bank balance is never hallucinated.\n4. **Spaces:** Separate focus modes (Learning, Coding, Gaming, Music) under one account so weekend gaming never ruins Monday coding recommendations.\n5. **FlashDrop:** A 5-minute guaranteed shopping cart lock during flash sales so two buyers can never accidentally buy the last item.\n\nWhich system would you like to dive deeper into?`;
+    }
   }
-  if (lower.includes('finmate') || lower.includes('math') || lower.includes('hallucinat') || lower.includes('expense')) {
-    return `In **FinMate AI**, I addressed the steep user drop-off in personal finance tracking caused by tedious 6-field forms, while solving the critical flaw of pure LLM chatbots: **arithmetic hallucinations**.
 
-**My Decoupled Architecture:**
-1. **Unstructured Ingestion:** Multimodal models (voice notes, receipt snapshots via OCR, natural text) are restricted strictly to intent & entity extraction (JSON).
-2. **Deterministic Accounting:** 100% of arithmetic calculations and balance aggregations are delegated to concurrency-safe PostgreSQL stored procedures (RPCs).
-3. **Evidence-Linked Ledger:** Every AI summary links directly to underlying transaction rows with zero math errors.
-
-- 🔗 **Explore:** [Live Prototype](https://tell-finmate-ai.lovable.app) · [Notion PRD](https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link)
-
-*Follow-up question:* Would you like to hear about the trade-offs I made when cutting background SMS scraping in V1?`;
+  if (retrieval?.analysis?.cmd === '/fit' || retrieval?.analysis?.facet === 'fit') {
+    return `### Role Fit Summary (Grounded Portfolio Evidence)\n\nBased on my shipped portfolio systems and PRDs, here is how my experience maps to top PM/APM expectations:\n\n- **0→1 AI Systems & Trust Boundaries:** Built **TrustState** (<25ms P95 MCP lease enforcement, 3-tier PES/LTM state isolation) and **SHRH** (0.65ms deterministic prompt triage slashing critical safety escapes from 73.4% to 5.4% across 2,744 revision pairs).\n- **Deterministic Guardrails & Data Rigor:** In **FinMate AI**, separated LLM intent parsing from PostgreSQL RPC math; in **CausalRetention**, replaced -13.1% correlation churn spend with T-Learner XGBoost + Knapsack optimization (+752% ROI, +$112.7K net revenue).\n- **User Empathy & Restraint:** **Project Sentinel** ("Silent-by-Default" memory), **Adaptive UX Sandbox** (zero-risk practice mode for vernacular FinTech users), and **FlashDrop** (InnoDB \`SELECT ... FOR UPDATE\` eliminating overselling anomalies).\n\n*Follow-up:* Would you like me to drill into any specific PRD's North Star metrics, schema, or deliberate non-goals?`;
   }
-  if (lower.includes('shrh') || lower.includes('hash') || lower.includes('triage') || lower.includes('deontic') || lower.includes('sem-hash')) {
-    return `In **SHRH (Semantic Human-Readable Hashing)**, I solved the "Neural Blind Spot" in CI/CD prompt governance where dense embeddings fail to catch critical operational policy relaxations (e.g. changing \`MUST\` to \`MAY\`).
 
-**My 2D Triage Architecture:**
-1. **Cryptographic Bitwise Channel:** Fast SHA-256 preimage anchor for byte-exact verification.
-2. **Deterministic Constraint Extractor:** Evaluates numerical limits, RFC-2119 deontic modals, and permissions in sub-millisecond CPU execution (0.65ms).
-3. **4-Quadrant Policy Matrix:** Auto-merges safe cosmetic edits while quarantining operational policy downgrades without recursive LLM hallucination loops.
+  const chunks = retrieval?.chunks || [];
+  if (chunks.length > 0) {
+    // Diversify across projects first (vital for cross-project comparisons), then fill up to 3 chunks
+    const top = [];
+    const seenProjs = new Set();
+    for (const c of chunks) {
+      if (!seenProjs.has(c.projectId)) {
+        seenProjs.add(c.projectId);
+        top.push(c);
+        if (top.length >= 3) break;
+      }
+    }
+    for (const c of chunks) {
+      if (top.length >= 3) break;
+      if (!top.includes(c)) top.push(c);
+    }
 
-- 🔗 **Explore:** [Live Working Console](https://sem-hash.vercel.app) · [Notion PRD](https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link)
+    const body = top
+      .map((c) => {
+        const snippet = c.text.length > 1400 ? `${c.text.slice(0, 1400).trim()}...` : c.text;
+        const links = [
+          c.liveUrl ? `[Live App](${c.liveUrl})` : null,
+          c.url && c.url.startsWith('http') ? `[Spec / PRD](${c.url})` : null,
+        ].filter(Boolean).join(' · ');
+        return `### ${c.projectTitle} — ${c.sectionTitle}\n${snippet}${links ? `\n\n- 🔗 ${links}` : ''}`;
+      })
+      .join('\n\n---\n\n');
 
-*Follow-up question:* Would you like to know how I slashed critical safety escapes from 73.4% down to 5.4% across 2,744 labeled revision pairs?`;
+    return `${body}\n\n*Follow-up:* Want me to compare this with another system, or walk through the deliberate non-goals and guardrail metrics?`;
   }
-  if (lower.includes('space') || lower.includes('context collapse') || lower.includes('firewall')) {
-    return `In **Spaces**, I solved algorithmic "context collapse" in recommendation feeds where casual weekend activity pollutes professional weekday feeds.
 
-**The Solution:**
-- **Context Firewall:** Middleware isolating behavioral signals and telemetry per active space under a single account.
-- **Isolated Vector Spaces:** Independent embedding representations and assistant memory partitions per context.
-- **Trade-off:** Enforced zero cross-space behavioral bleed by default to preserve mathematical context purity.
+  return `Hi! I'm **Nova**, grounded across all **11 of my portfolio systems** (**TrustState**, **Sentinel**, **FinMate AI**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **AI Asana Analyst**, **Adaptive UX**, **CausalRetention**, **FlashDrop**).\n\nTry commands like \`/fit Google APM\`, \`/tradeoffs sentinel\`, \`/schema truststate\`, or ask me to compare any two architectures!`;
+}
 
-- 🔗 **Explore:** [Live Prototype](https://space-context-switch.lovable.app) · [Notion PRD](https://app.notion.com/p/SPACES-3ce53f22e2b0805db12ef30ed696c7b5?source=copy_link)
+/**
+ * Stream Gemini :streamGenerateContent?alt=sse tokens to the client SSE response.
+ * Returns { streamedText, usedModel, usedTokens, lastError }.
+ */
+async function streamFromGemini(apiKeys, fullSystemInstruction, contents, useHighThinking, onDelta, onThought) {
+  let lastError = null;
+  const deadKeyIndices = new Set();
 
-*Follow-up question:* Would you like to hear about how our pluggable client SDK isolates embeddings?`;
+  for (const modelName of CANDIDATE_MODELS) {
+    const payload = buildGeminiPayload(modelName, fullSystemInstruction, contents, useHighThinking);
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:streamGenerateContent?alt=sse`;
+
+    for (let keyIdx = 0; keyIdx < apiKeys.length; keyIdx++) {
+      if (deadKeyIndices.has(keyIdx)) continue;
+
+      let fullText = '';
+      let thoughtNotified = false;
+      let totalTokens = null;
+
+      try {
+        const response = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKeys[keyIdx],
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          lastError = `${modelName} [key #${keyIdx + 1}] HTTP ${response.status}: ${errText}`;
+          if (response.status === 401 || response.status === 403) {
+            deadKeyIndices.add(keyIdx);
+          }
+          continue;
+        }
+
+        if (!response.body) {
+          lastError = `${modelName} [key #${keyIdx + 1}] Empty response body stream`;
+          continue;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+
+            try {
+              const evt = JSON.parse(jsonStr);
+              if (evt?.usageMetadata?.totalTokenCount) {
+                totalTokens = evt.usageMetadata.totalTokenCount;
+              }
+              const parts = evt?.candidates?.[0]?.content?.parts;
+              if (!Array.isArray(parts)) continue;
+
+              for (const part of parts) {
+                if (part.thought) {
+                  if (!thoughtNotified) {
+                    thoughtNotified = true;
+                    onThought?.(modelName);
+                  }
+                } else if (typeof part.text === 'string' && part.text.length > 0) {
+                  fullText += part.text;
+                  onDelta(part.text);
+                }
+              }
+            } catch {
+              // Ignore incomplete SSE JSON line fragments
+            }
+          }
+        }
+
+        if (fullText.trim().length > 0) {
+          return {
+            streamedText: fullText.trim(),
+            usedModel: modelName,
+            usedTokens: totalTokens,
+            lastError,
+          };
+        }
+        lastError = `Empty streamed output from ${modelName} (key #${keyIdx + 1})`;
+      } catch (err) {
+        lastError = `${modelName} [key #${keyIdx + 1}] ${err.message}`;
+        if (fullText.trim().length > 0) {
+          // Already emitted partial tokens to client; return cleanly rather than switching mid-reply
+          return {
+            streamedText: fullText.trim(),
+            usedModel: modelName,
+            usedTokens: totalTokens,
+            lastError,
+          };
+        }
+      }
+    }
   }
-  if (lower.includes('causal') || lower.includes('uplift') || lower.includes('cate') || lower.includes('knapsack') || lower.includes('persuadable')) {
-    return `In **CausalRetention**, I designed an enterprise prescriptive ML decision engine replacing wasteful correlation churn models with causal uplift (CATE) and Knapsack budget optimization.
 
-**The Architectural Solution:**
-1. **Two-Model (T-Learner) XGBoost:** Decoupled treatment and control estimators calculate individual Conditional Average Treatment Effect (CATE), isolating Persuadables from Sleeping Dogs, Sure Things, and Lost Causes.
-2. **Qini & Cumulative Uplift Validation:** Mathematically measures incrementality against randomized control baselines rather than misleading AUC-ROC classification accuracy.
-3. **Knapsack Budget Allocator:** Optimizes fixed retention capital ($15,000 cap) strictly to top incremental-value cohorts, capturing +$112.7K+ in net preserved revenue (+752% campaign ROI).
-4. **Deliberate Trade-off:** Rejected black-box deep causal neural networks in V1 in favor of interpretable XGBoost T-Learners to provide deterministic business trust and executive auditability.
-
-- 🔗 **Explore:** [Live Decision Suite](https://causal-retention.streamlit.app) · [Notion PRD](https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link) · [GitHub Spec](https://github.com/Sohan9022/CausalRetention)
-
-*Follow-up question:* Would you like to know how CausalRetention prevents 'Sleeping Dogs' from being nudged into churning?`;
-  }
-  if (lower.includes('asana') || lower.includes('yoga') || lower.includes('posture') || lower.includes('vision') || lower.includes('mediapipe')) {
-    return `In **AI Asana Analyst**, I designed a real-time computer vision yoga analytics system solving a critical edge AI bottleneck: **protecting the 40ms per-frame budget**.
-
-**The Decoupled Architecture:**
-1. **Edge Geometry (<40ms CPU):** MediaPipe BlazePose extracts 33 3D skeletal landmarks while NumPy computes joint angles against a deterministic PoseRules table locally, triggering offline audio alerts (pyttsx3) with a 3s cooldown.
-2. **Asynchronous GenAI Synthesis:** On detected violations, a background thread formats violation payloads for post-session reflective PDF reports with silent fallback to rule-based strings if cloud APIs time out (>5s), guaranteeing the live 25 FPS camera feed is never blocked.
-
-- 🔗 **Explore:** [AI Asana Analyst Notion PRD](https://app.notion.com/p/AI-ASANA-ANALYST-3ed53f22e2b080aebdd9ec74e5845aba?source=copy_link)`;
-  }
-  if (lower.includes('adaptive') || lower.includes('upi') || lower.includes('sandbox') || lower.includes('figma')) {
-    return `In my **AI-Driven Adaptive UX Framework**, I tackled the "Static Interface Fallacy" in high-stakes FinTech where low-literacy and vernacular users suffer operational apprehension and fear of irreversible monetary loss.
-
-**Core Interventions:**
-1. **Zero-Risk Practice Sandbox:** An exact mirrored application replica populated with simulated dummy balances and billers so users build tactile muscle memory before committing real funds.
-2. **In-Situ "Hold-to-Translate":** Contextual vernacular translations for regulatory loanwords (e.g. Mandate, Autopay) on touch without leaving the screen.
-3. **"Circle-to-Understand":** Gesture-anchored conversational guidance directly on active UI components.
-
-- 🔗 **Explore:** [Interactive Figma Prototype](https://www.figma.com/make/PWbUyJaOpqKLsqVlDpJOdG/Refine-UPI-app-frontend?t=aZVJGio9dMWpELlU-1)`;
-  }
-  if (lower.includes('trade-off') || lower.includes('non-goal') || lower.includes('/tradeoffs') || lower.includes('/decisions')) {
-    return `I strongly believe that great product management is defined by **what we deliberately choose NOT to build**:
-
-1. **TrustState:** Sacrificed unconstrained autonomous agent self-modification to eliminate privilege escalation backdoors.
-2. **Project Sentinel:** Banned all autonomous unprompted channel bot alerts in V1 to protect team attention.
-3. **FinMate AI:** Refused to let the LLM calculate balances directly, and rejected automatic SMS scraping to preserve privacy.
-4. **Spaces:** Enforced zero cross-space behavioral bleed to protect recommendation vector store purity.
-5. **SHRH:** Banned recursive LLM auto-fixing to avoid infinite hallucination loops in CI/CD prompt governance.
-6. **Dynamic Forms:** Rejected multi-second cinematic animations to protect completion speed (Qualified Completion Rate).
-7. **AI Asana Analyst:** Rejected sending live webcam frames to cloud multimodal LLMs to protect the 40ms frame budget.
-
-*Follow-up question:* Which of these trade-offs would you like to drill into further?`;
-  }
-  if (lower.includes('simple') || lower.includes('simply') || lower.includes('eli5') || lower.includes('/eli5')) {
-    return `Here is how my flagship systems work in simple, plain English without confusing engineering jargon:
-
-1. **TrustState:** An operating system security guard for AI agents. Even if an AI gets tricked by a malicious email, TrustState locks the database door because the AI lacks the cryptographic key to execute privileged tools.
-2. **Project Sentinel:** Think of Sentinel like a quiet meeting scribe for engineering teams. Sentinel stays **completely silent in the background**, only speaking up when an engineer asks: *"Did we actually finish what we agreed on in standup?"*
-3. **FinMate AI:** Budgeting apps suck because filling out 6-field forms is tedious, but regular AI chatbots hallucinate numbers. FinMate lets you just talk or snap a photo of a receipt, and uses a bulletproof database to do all the math so your bank balance is always 100% accurate.
-4. **Spaces:** Gives you separate "modes" (Work, Coding, Gaming) under a single account so your Sunday YouTube gaming videos never ruin your Monday machine learning feed.
-5. **Dynamic Forms:** Turns filling out forms into a responsive story game. Choose "adventure" and the whole screen theme, colors, and follow-up prompts dynamically transform in real time.
-
-Which of these would you like to explore in more detail?`;
-  }
-  return `Hi! I'm **Nova**, your interactive portfolio AI companion. I'm grounded across all my systems (**TrustState**, **Sentinel**, **FinMate**, **Spaces**, **SHRH**, **Dynamic Forms**, **GiftVerse**, **AI Asana Analyst**, **Adaptive UX**), my 6 architectural decision logs, and my APM qualifications.
-
-You can ask me anything or try slash commands like:
-- \`/project truststate\` or \`/tradeoffs finmate\`
-- \`/schema sentinel\` or \`/eli5 spaces\`
-- \`/principles\` or \`/decisions\`
-- \`/status\` or \`/about\``;
+  return { streamedText: null, usedModel: null, usedTokens: null, lastError };
 }
 
 export default async function handler(req, res) {
@@ -277,28 +301,121 @@ export default async function handler(req, res) {
 
   try {
     const startTime = Date.now();
-    const { messages, command } = req.body || {};
+    const { messages, command, stream: wantStreamBody } = req.body || {};
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: 'Messages array is required.' });
     }
 
+    const wantsStream =
+      wantStreamBody === true ||
+      (typeof req.headers?.accept === 'string' && req.headers.accept.includes('text/event-stream'));
+
     const lastUserMessage = messages[messages.length - 1]?.content || '';
-
-    // TOKEN PRESERVATION: Limit history sent to model to last 4 turns
-    const prunedMessages = messages.slice(-4);
-
-    const { activeSubagent, source, groundingText } = getSubagentGrounding(lastUserMessage, prunedMessages, command);
-    const fullSystemInstruction = `${SYSTEM_INSTRUCTION_BASE}\n\n${groundingText}`;
-
+    const prunedMessages = messages.slice(-6);
     const apiKeys = getApiKeys();
 
-    // Graceful offline fallback if no API key is configured yet
+    const retrieval = await retrieveSubagentGrounding(lastUserMessage, prunedMessages, command, apiKeys);
+    const { activeSubagent, source, groundingText, citations, retrievalTelemetry, analysis } = retrieval;
+
+    const modeDirective = buildModeDirective(retrieval);
+    const fullSystemInstruction = `${SYSTEM_INSTRUCTION_BASE}\n\n${modeDirective}\n\n${groundingText}`;
+    const useHighThinking = analysis.cmd === '/fit' || analysis.isComparison || analysis.facet === 'schema';
+
+    const contents = prunedMessages.map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    }));
+
+    // Real-time Server-Sent Events (SSE) Streaming Path
+    if (wantsStream) {
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+      const sendSse = (event, payload) => {
+        if (res.writableEnded) return;
+        res.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+      };
+
+      // Emit real retrieval telemetry & citations immediately (<5ms)
+      sendSse('meta', {
+        subagent: activeSubagent,
+        source,
+        citations,
+        retrieval: retrievalTelemetry,
+      });
+
+      if (apiKeys.length === 0) {
+        const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+        sendSse('delta', { text: fallbackText });
+        sendSse('done', {
+          content: fallbackText,
+          subagent: activeSubagent,
+          citations,
+          retrieval: retrievalTelemetry,
+          telemetry: {
+            latencyMs: Math.max(Date.now() - startTime, retrievalTelemetry.retrievalMs),
+            tokens: Math.round(fallbackText.length / 4),
+            source: `${source} (Offline Mode)`,
+          },
+        });
+        return res.end();
+      }
+
+      const streamResult = await streamFromGemini(
+        apiKeys,
+        fullSystemInstruction,
+        contents,
+        useHighThinking,
+        (chunkText) => sendSse('delta', { text: chunkText }),
+        (modelName) => sendSse('status', { step: `Synthesizing grounded response (${modelName})...`, subagent: activeSubagent.name })
+      );
+
+      if (!streamResult.streamedText) {
+        console.error('Streaming failed across all models/keys; serving grounded fallback:', streamResult.lastError);
+        const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+        sendSse('delta', { text: fallbackText });
+        sendSse('done', {
+          content: fallbackText,
+          subagent: activeSubagent,
+          citations,
+          retrieval: retrievalTelemetry,
+          telemetry: {
+            latencyMs: Date.now() - startTime,
+            tokens: Math.round(fallbackText.length / 4),
+            source: `${source} (Quota Fallback)`,
+          },
+        });
+        return res.end();
+      }
+
+      const latencyMs = Date.now() - startTime;
+      sendSse('done', {
+        content: streamResult.streamedText,
+        subagent: activeSubagent,
+        citations,
+        retrieval: retrievalTelemetry,
+        telemetry: {
+          latencyMs,
+          tokens: streamResult.usedTokens || Math.round(streamResult.streamedText.length / 4),
+          source: `${source} · ${streamResult.usedModel}`,
+          model: streamResult.usedModel,
+        },
+      });
+      return res.end();
+    }
+
+    // Standard Non-Streaming JSON Path (used by evals & standard HTTP clients)
     if (apiKeys.length === 0) {
-      const fallbackText = buildOfflineFallback(lastUserMessage, command);
-      const latencyMs = Math.max(Date.now() - startTime, 18);
+      const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
+      const latencyMs = Math.max(Date.now() - startTime, 12);
       return res.status(200).json({
         content: fallbackText,
         subagent: activeSubagent,
+        citations,
+        retrieval: retrievalTelemetry,
         telemetry: {
           latencyMs,
           tokens: Math.round(fallbackText.length / 4),
@@ -307,34 +424,18 @@ export default async function handler(req, res) {
       });
     }
 
-    // Prepare Gemini payload with sliding buffer (last 4 turns)
-    const contents = prunedMessages.map((m) => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
-    }));
-
-    const candidateModels = [
-      'gemini-4-hydrogen',
-      'gemini-3.8-flash',
-      'gemini-3.6-flash',
-      'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-    ];
-
     let candidateText = null;
     let usedModel = null;
     let usedTokens = null;
     let lastError = null;
     const deadKeyIndices = new Set();
 
-    // Model-first, key-failover: if key 1 hits free-tier exhaustion (429), immediately shift to key 2 on the same model
-    outer: for (const modelName of candidateModels) {
-      const payload = buildGeminiPayload(modelName, fullSystemInstruction, contents);
+    outer: for (const modelName of CANDIDATE_MODELS) {
+      const payload = buildGeminiPayload(modelName, fullSystemInstruction, contents, useHighThinking);
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
       for (let keyIdx = 0; keyIdx < apiKeys.length; keyIdx++) {
         if (deadKeyIndices.has(keyIdx)) continue;
-
         try {
           const response = await fetch(geminiUrl, {
             method: 'POST',
@@ -358,8 +459,6 @@ export default async function handler(req, res) {
           } else {
             const errText = await response.text();
             lastError = `${modelName} [key #${keyIdx + 1}] HTTP ${response.status}: ${errText}`;
-
-            // Skip clearly invalid/unauthorized keys for subsequent models
             if (response.status === 401 || response.status === 403) {
               deadKeyIndices.add(keyIdx);
             }
@@ -371,32 +470,38 @@ export default async function handler(req, res) {
     }
 
     if (!candidateText) {
-      console.error('All candidate Gemini models and API keys failed. Serving offline fallback. Last error:', lastError);
-      const fallbackText = buildOfflineFallback(lastUserMessage, command);
-      const latencyMs = Date.now() - startTime;
+      console.error('All candidate Gemini models/keys failed; serving grounded fallback:', lastError);
+      const fallbackText = buildOfflineFallback(lastUserMessage, command, retrieval);
       return res.status(200).json({
         content: fallbackText,
         subagent: activeSubagent,
+        citations,
+        retrieval: retrievalTelemetry,
         telemetry: {
-          latencyMs,
+          latencyMs: Date.now() - startTime,
           tokens: Math.round(fallbackText.length / 4),
           source: `${source} (Quota Fallback)`,
         },
       });
     }
 
-    const latencyMs = Date.now() - startTime;
     return res.status(200).json({
       content: candidateText,
       subagent: activeSubagent,
+      citations,
+      retrieval: retrievalTelemetry,
       telemetry: {
-        latencyMs,
+        latencyMs: Date.now() - startTime,
         tokens: usedTokens || Math.round(candidateText.length / 4),
         source: `${source} · ${usedModel}`,
+        model: usedModel,
       },
     });
   } catch (error) {
     console.error('Ask Nova Server Error:', error);
-    return res.status(500).json({ error: 'Internal server error', message: error.message });
+    if (!res.headersSent) {
+      return res.status(500).json({ error: 'Internal server error', message: error.message });
+    }
+    if (!res.writableEnded) res.end();
   }
 }

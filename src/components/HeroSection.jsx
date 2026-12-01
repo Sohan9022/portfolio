@@ -63,7 +63,7 @@ const PM_STAGES = [
     name: 'Iterate',
     short: '06',
     mindset: 'Refine the model based on observed edge cases and prepare cross-functional rollout.',
-    example: 'Formulated 500-line Google APM PRD with Maya Lin persona, risk matrix, and phased GTM roadmap.'
+    example: 'Formulated APM PRD with Maya Lin persona, 2D risk matrix, live console audit, and phased V1 rollout.'
   }
 ];
 
@@ -78,7 +78,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Terminal,
     status: 'Live on Lovable',
     metric: 'Zero Unprompted Alerts',
-    desc: 'Passively captures engineering decisions and catches said-vs-confirmed drift without noisy Slack notifications.'
+    desc: 'Captures explicit project decisions, isolates unconfirmed reports from confirmed state, and catches drift only when asked.'
   },
   {
     id: 'finmate',
@@ -101,8 +101,8 @@ const PROTOTYPE_PREVIEWS = [
     prdUrl: 'https://app.notion.com/p/SPACES-3ce53f22e2b0805db12ef30ed696c7b5?source=copy_link',
     icon: Layers,
     status: 'Live on Lovable',
-    metric: 'Isolated Vector Stores',
-    desc: 'Eliminates algorithmic context collapse by isolating behavioral telemetry across distinct focus modes.'
+    metric: 'Zero Cross-Space Bleed',
+    desc: 'Eliminates algorithmic context collapse by partitioning feeds, search, Space AI, and memory across isolated Spaces inside one account.'
   },
   {
     id: 'giftverse',

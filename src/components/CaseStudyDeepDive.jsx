@@ -21,102 +21,102 @@ import {
 const SENTINEL_STEPS = [
   {
     step: '01',
-    title: 'The Problem Observation',
-    subtitle: 'Where the human workflow broke down',
+    title: 'Problem Framing',
+    subtitle: 'Where conversation diverges from source of truth',
     badge: 'Discovery',
-    content: `In fast-moving engineering teams, critical architectural decisions are made verbally during 15-minute daily standups or buried in 40-message Slack threads. Weeks later, when a regression occurs, no one remembers why a decision was made, who approved it, or what constraints were accepted.`,
-    artifactLabel: 'Observed Failure Mode',
-    artifact: '“The Said-vs-Confirmed Gap”: An engineer verbally reports “migration is completed” in standup, but database telemetry still shows open pending migrations.'
+    content: `Project context is distributed across meetings, chat, documents, and work trackers. A verbal update can be mistaken for a completed task, or a new architectural decision can quietly coexist with an obsolete one—leaving teams uncertain which facts are actually current and confirmed.`,
+    artifactLabel: 'Core Hypothesis',
+    artifact: '“The Said-vs-Confirmed Gap”: Sarah verbally reports “I’ve completed the database migration” in today’s discussion, while the confirmed task status in project memory remains Open.'
   },
   {
     step: '02',
-    title: 'User Research & Pain Points',
-    subtitle: 'Why existing AI bots fail engineers',
-    badge: 'User Research',
-    content: `I spoke with developers and engineering leads who had installed popular Slack summary bots. The unanimous feedback was negative: bots posted unsolicited paragraph summaries after every meeting, filling channels with noise, misattributing ownership, and prompting teams to mute or uninstall them within 2 weeks.`,
-    artifactLabel: 'Direct User Insight',
-    artifact: '“We don’t need another bot talking in our channel. We need an infallible memory we can interrogate when something doesn’t add up.”'
+    title: 'Competitive Positioning',
+    subtitle: 'Why meeting capture and trackers miss the gap',
+    badge: 'Positioning',
+    content: `Meeting assistants optimize for transcripts and unsolicited summaries—creating channel noise without tracking structured project state. Work trackers hold tickets, not the rationale or decision history behind them. Sentinel sits above both as a coordination and memory layer.`,
+    artifactLabel: 'Differentiation Thesis',
+    artifact: 'Connect unstructured conversation to a durable, human-reviewed state model while leaving GitHub, Jira, and Linear in place.'
   },
   {
     step: '03',
-    title: 'Key Behavioral Insight',
-    subtitle: 'The "Silent by Default" thesis',
+    title: 'Product Principles',
+    subtitle: 'The "Silent by Default" trust architecture',
     badge: 'Product Thesis',
-    content: `Proactive AI bot interruptions are themselves the UX failure. An effective team memory agent must adhere to the "Silent by Default" principle: passively ingest context without ever speaking unprompted, earning team trust by strictly remaining a query-driven oracle.`,
+    content: `Most AI bots act eagerly and guess. Sentinel enforces the opposite: silent by default—uncommitted discussion stays unsaved context until explicitly queried—and consequential state updates wait for explicit human confirmation rather than mutating canonical records from chatter.`,
     artifactLabel: 'Product Rule #1',
-    artifact: 'Zero unprompted messages. Sentinel never posts to a channel unless directly mentioned or queried via a dedicated slash command.'
+    artifact: 'Zero unprompted notifications and zero silent state changes. Reported claims stay isolated in reported_updates until confirmed.'
   },
   {
     step: '04',
-    title: 'Product Strategy & Scope',
-    subtitle: 'What we explicitly chose NOT to build in V1',
+    title: 'Scope & Non-Goals',
+    subtitle: 'What we deliberately refused to build in MVP',
     badge: 'Scope & Non-Goals',
-    content: `To ship a focused MVP and de-risk the product, I defined explicit non-goals. We refused to build automated Jira ticket creators, autonomous code commit reversers, or predictive schedule estimators. V1 focused purely on immutable decision logging and state-drift detection.`,
-    artifactLabel: 'Explicit Non-Goals (V1)',
-    artifact: '❌ No automatic task assignment · ❌ No proactive status reports · ❌ No sentiment analysis on team members.'
+    content: `To validate the core behavioral loop without boiling the ocean, I cut multi-tenant auth, live OAuth webhooks, always-on meeting recording, and full Kanban boards. Simulated GitHub actions and document extraction demonstrate boundaries honestly without pretending integrations are live.`,
+    artifactLabel: 'Explicit Non-Goals (MVP)',
+    artifact: '❌ No always-on listening · ❌ No autonomous writes to source of truth · ❌ No Kanban replacement · ❌ No individual velocity surveillance.'
   },
   {
     step: '05',
-    title: 'System & Interaction Architecture',
-    subtitle: 'Passive ingestion vs. on-demand drift check',
+    title: 'System & Data Model',
+    subtitle: 'Structured relational state + non-destructive history',
     badge: 'System Design',
-    content: `Designed an append-only PostgreSQL event schema capturing { timestamp, speaker, stated_intent, verified_tool_state, drift_flag }. When queried, Sentinel compares the latest spoken commitments against actual Git commit SHAs and Jira issue states to highlight discrepancies.`,
-    artifactLabel: 'Schema Decision',
-    artifact: 'Deterministic event log ensuring all detected drift is tied directly to timestamped transcript IDs.'
+    content: `Built an 11-table Supabase PostgreSQL ledger separating memories (with Active → Superseded pointers), confirmed tasks, reported_updates, project_state, conflicts, memory_links, and append-only memory_events—paired with Gemini 3.5 Flash structured JSON planning via TanStack Start server functions.`,
+    artifactLabel: 'Schema Invariant',
+    artifact: 'Changing a decision marks the prior record superseded (superseded_by) and writes a timeline event—nothing is silently overwritten.'
   },
   {
     step: '06',
-    title: 'Functional Prototype on Lovable',
-    subtitle: 'Clickable software to test latency & ergonomics',
+    title: 'Live Lovable Prototype',
+    subtitle: '12-route interactive demo on a seeded FinTech App',
     badge: 'Prototyping',
-    content: `Instead of presenting static Figma screens, I directed Lovable to build an interactive 8-step working MVP (echo-sentinel-08.lovable.app). Users can trigger mock standups, watch Sentinel passively log commitments, and run drift queries to inspect conflicting states.`,
-    artifactLabel: 'Working MVP Scope',
-    artifact: '8-step interactive simulation featuring live event timelines, filterable drift views, and transcript audits.'
+    content: `Shipped a live working prototype (echo-sentinel-08.lovable.app) spanning Overview, Ask Sentinel (with unsaved Today's Discussion box & 3 one-click scenarios), Project Memory with entity links, Commitments (Reported vs. Confirmed), Conflicts, Timeline, and an embedded /case-study page.`,
+    artifactLabel: 'Prototype Boundary',
+    artifact: 'Seeded FinTech App demo with real Gemini + Supabase persistence; document image OCR and GitHub issue creation are clearly labeled as demo simulations.'
   },
   {
     step: '07',
-    title: 'Trade-offs & Guardrails',
-    subtitle: 'Protecting team psychological safety',
-    badge: 'Ethics & Safety',
-    content: `A memory agent can easily feel like managerial surveillance. I instituted a privacy guardrail: Sentinel only audits technical delivery drift (said vs deployed), never individual engineer velocity or bathroom breaks. Transcripts are scoped exclusively to designated sprint channels.`,
+    title: 'Trust Guardrails & Audit',
+    subtitle: 'Psychological safety & prototype gap transparency',
+    badge: 'Guardrails',
+    content: `To protect team trust, Sentinel audits project-state drift rather than developer velocity. Live prototype auditing also surfaced concrete V1 hardening items—such as enforcing confirmation parity on decision supersession, syncing project_state on supersession, and adding mobile drawer navigation.`,
     artifactLabel: 'Trust Guardrail',
-    artifact: 'Public team visibility: Every team member can see exactly what context Sentinel has indexed; zero covert recording.'
+    artifact: 'Reported ≠ Confirmed: verbal updates appear in a reviewable queue and require explicit confirmation ("Yes, apply it") before updating canonical state.'
   },
   {
     step: '08',
-    title: 'Outcome & APM Learnings',
-    subtitle: 'Validating the passive paradigm',
-    badge: 'Outcomes',
-    content: `The prototype validated that engineering teams welcome AI when it respects attentional boundaries. This project solidified my conviction that the best AI PMs design for restraint: knowing when an AI system should remain completely silent is just as critical as knowing what it should say.`,
-    artifactLabel: 'Core PM Takeaway',
-    artifact: 'Restraint is a competitive moat. In high-stakes developer tools, respecting user attention builds lasting product adoption.'
+    title: 'Pilot Metrics & Next Steps',
+    subtitle: 'Validating resolution speed and trust together',
+    badge: 'Validation Plan',
+    content: `Rather than claiming unmeasured stats from a seeded demo, the V1 validation plan pairs Weekly Verified Project Context Actions (VPCA) and Median Drift Resolution Time with strict trust guardrails (0 unauthorized state changes, false-positive conflict rate) across discovery and a concierge pilot.`,
+    artifactLabel: 'Core APM Takeaway',
+    artifact: 'Make trust the feature: knowing when an AI system should stay silent and ask for confirmation is as critical as its reasoning capability.'
   }
 ];
 
 const DRIFT_SCENARIOS = [
   {
-    id: 'auth',
-    spoken: '“Auth0 v2 migration completed on staging environment.”',
-    speaker: 'Frontend Lead · 10:04 AM Standup',
-    actualState: 'Git PR #104 pending review · Staging telemetry still shows v1.4 JWT endpoint',
+    id: 'migration-report',
+    spoken: '“Sarah: I’ve completed the database migration.”',
+    speaker: 'Today’s Discussion · Silent Context',
+    actualState: 'Confirmed Task "Database Migration" (Sarah) = Open · Project State = In Progress',
     driftDetected: true,
-    sentinelAction: 'Passively logged. Zero channel interruption. Surfaces only when team queries /sentinel check auth0.'
+    sentinelAction: 'Stayed silent until queried; surfaced Reported-vs-Confirmed prompt ("Yes, apply it" / "No, leave it").'
   },
   {
-    id: 'webhook',
-    spoken: '“Stripe webhook idempotency handler merged to main.”',
-    speaker: 'Backend Eng · 10:07 AM Standup',
-    actualState: 'Commit #8fa3b2 confirmed merged into main branch · 0 regressions',
+    id: 'api-verified',
+    spoken: '“John finished the third-party payments API integration.”',
+    speaker: 'Sprint Planning · Verified Record',
+    actualState: 'Task "API Integration" (John) = Completed (Aug 21) · Linked to commitment memory',
     driftDetected: false,
-    sentinelAction: 'State verified & reconciled. Immutable ledger updated with commit SHA.'
+    sentinelAction: 'Confirmed state aligns with memory. Zero unconfirmed discrepancies or open conflicts.'
   },
   {
-    id: 'postgres',
-    spoken: '“PostgreSQL read replica spun up in ap-south-1.”',
-    speaker: 'DevOps Eng · 10:11 AM Standup',
-    actualState: 'AWS RDS replica provisioning timed out at 10:09 AM · Cluster in degraded state',
+    id: 'tomorrow-conflict',
+    spoken: '“We’ll start the migration tomorrow.”',
+    speaker: 'Today’s Discussion · Conflict Check',
+    actualState: 'Confirmed Project State: Migration = Completed (after Sarah confirmation)',
     driftDetected: true,
-    sentinelAction: 'Passively logged. Zero noisy channel alerts. Surfaces instantly on query /sentinel infra-status.'
+    sentinelAction: 'Logged Project State Conflict (0.95 confidence) on /conflicts with Keep / Change / Ignore resolution.'
   }
 ];
 
@@ -342,19 +342,19 @@ export default function CaseStudyDeepDive() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <span className="text-[10px] text-zinc-400 uppercase tracking-wider block">
-                  1. Spoken Audio Transcript:
+                  1. Reported Context (Today’s Discussion):
                 </span>
                 <p className="text-zinc-100 bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
                   {activeDriftScenario.spoken}
                 </p>
                 <span className="text-[10px] text-zinc-400 block pt-0.5">
-                  Logged: {activeDriftScenario.speaker}
+                  Source: {activeDriftScenario.speaker}
                 </span>
               </div>
 
               <div className="space-y-1">
                 <span className="text-[10px] text-zinc-400 uppercase tracking-wider block">
-                  2. Verified Git / DB Tool State:
+                  2. Confirmed Project State (PostgreSQL):
                 </span>
                 <p className="text-zinc-100 bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
                   {activeDriftScenario.actualState}
