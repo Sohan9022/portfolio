@@ -52,7 +52,7 @@ export const PROJECTS = [
       'V1/V2 Context Firewall & SDK Path: Enforces pre-retrieval space_id filtering across event pipelines and Space-scoped vector namespaces before exposing a reusable Context API',
     ],
     tradeoffs: 'Mocked production ML/vector infra in MVP ("make the contextual state real") and enforced zero cross-Space behavioral bleed by default—sacrificing incidental cross-hobby serendipity until opt-in V1 bridges.',
-    specDetails: '9-route Lovable client prototype (Space Hub, Space Feed, 4-step /demo Firewall toggle, Search, Space AI, Memory, Settings, 3 PM Essays) + audited Notion PRD with WRCS North Star & V1 A/B test plan.',
+    specDetails: '9-route Lovable client prototype (Space Hub, Space Feed, /demo & /settings Firewall toggle, Search, Space AI, Memory, 3 PM Essays) + audited Notion PRD with WRCS North Star & V1 A/B test plan.',
     diagramType: 'firewall',
     diagramData: {
       spaces: [
@@ -172,10 +172,10 @@ export const PROJECTS = [
     insight: 'Data Layer != Experience Layer. Abstracting 9 Experience States across 6 visual Form Worlds over one relational JSONB form definition lets zero-cost client rules react instantaneously while reserving AI calls for creation, follow-ups, and final synthesis.',
     architecture: [
       'AI Experience Director & 3-Panel Builder: Generates forms from a prompt behind a swappable AIProvider boundary (deterministic mockProvider in MVP, labeled Experimental) or manual editing across 8 input types and Story Mode',
-      'Reactive State Transition Engine: Evaluates deterministic answer/sentiment rules against abstract StateIds across 6 Form Worlds, --w-* CSS tokens (320–360ms stage transitions, prefers-reduced-motion), Web Audio cues, and Web Speech voice',
+      'Reactive State Transition Engine: Evaluates deterministic answer/sentiment rules against abstract StateIds via stepBaseSnap + Back replay across 6 Form Worlds, --w-* CSS tokens (300–360ms transitions, wired pulse/shake, prefers-reduced-motion), Web Audio cues, and Web Speech voice',
       'Lovable Cloud Persistence & Public /demo: TanStack Start SSR + Supabase PostgreSQL (profiles, forms, form_responses with strict RLS), zero-login /demo with clearly badged Simulated Demo Data, and funnel analytics',
     ],
-    tradeoffs: 'Enforced the Critical Guardrail: dynamic flair must never increase friction faster than engagement (sub-400ms CSS transform budget, deterministic $0 client tap rules vs. costly per-tap LLM calls). Kept AI deterministic in mockProvider and documented remaining FormRunner tap-reset and 700ms step-advance hardening in the live audit.',
+    tradeoffs: 'Enforced the Critical Guardrail: dynamic flair must never increase friction faster than engagement (300–360ms CSS transitions, 160–320ms step-advance timing, deterministic $0 client tap rules vs. costly per-tap LLM calls). Kept AI deterministic in mockProvider and isolated partial drop-off persistence + live LLM/STT swap-in for V1.',
     specDetails: 'Live TanStack Start + Supabase RLS prototype featuring zero-login /demo (Dream Japan Trip, AI Director sandbox, Simulated Demo Data funnel), 6 Form Worlds, 8 input types, Web Speech voice, and audited Notion PRD with QCR NSM & V1 A/B test plan.',
     diagramType: 'reveal-flow',
     diagramData: {
