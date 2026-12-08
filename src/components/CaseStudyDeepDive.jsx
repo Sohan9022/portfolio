@@ -33,9 +33,9 @@ const SENTINEL_STEPS = [
     title: 'Competitive Positioning',
     subtitle: 'Why meeting capture and trackers miss the gap',
     badge: 'Positioning',
-    content: `Meeting assistants optimize for transcripts and unsolicited summaries—creating channel noise without tracking structured project state. Work trackers hold tickets, not the rationale or decision history behind them. Sentinel sits above both as a coordination and memory layer.`,
+    content: `Meeting copilots (e.g., Read AI, Meet Gemini) optimize for passive capture, transcript recall, and unsolicited recaps—not canonical state, decision supersession, or linked architecture specs. Work trackers hold tickets, not cross-meeting rationale. Sentinel sits above both as a project-memory and state layer connecting decisions, task owners, and extracted documents.`,
     artifactLabel: 'Differentiation Thesis',
-    artifact: 'Connect unstructured conversation to a durable, human-reviewed state model while leaving GitHub, Jira, and Linear in place.'
+    artifact: 'Upstream capture tools remember what was said; Sentinel governs what is confirmed—linking decisions, assignees, and docs while leaving GitHub, Jira, and Linear in place.'
   },
   {
     step: '03',
@@ -67,9 +67,9 @@ const SENTINEL_STEPS = [
   {
     step: '06',
     title: 'Live Lovable Prototype',
-    subtitle: '12-route interactive demo on a seeded FinTech App',
+    subtitle: '11-route interactive demo on a seeded FinTech App',
     badge: 'Prototyping',
-    content: `Shipped a live working prototype (echo-sentinel-08.lovable.app) spanning Overview, Ask Sentinel (with unsaved Today's Discussion box & 3 one-click scenarios), Project Memory with entity links, Commitments (Reported vs. Confirmed), Conflicts, Timeline, and an embedded /case-study page.`,
+    content: `Shipped a live working prototype (echo-sentinel-08.lovable.app) spanning Overview, Ask Sentinel (with unsaved Today's Discussion box, document extraction preview & 3 one-click scenarios), Project Memory with entity links, Commitments (assignees + Reported vs. Confirmed), Conflicts, State, Timeline, Documents, Integrations, and /case-study.`,
     artifactLabel: 'Prototype Boundary',
     artifact: 'Seeded FinTech App demo with real Gemini + Supabase persistence; document image OCR and GitHub issue creation are clearly labeled as demo simulations.'
   },
@@ -87,7 +87,7 @@ const SENTINEL_STEPS = [
     title: 'Pilot Metrics & Next Steps',
     subtitle: 'Validating resolution speed and trust together',
     badge: 'Validation Plan',
-    content: `Rather than claiming unmeasured stats from a seeded demo, the V1 validation plan pairs Weekly Verified Project Context Actions (VPCA) and Median Drift Resolution Time with strict trust guardrails (0 unauthorized state changes, false-positive conflict rate) across discovery and a concierge pilot.`,
+    content: `Rather than claiming unmeasured stats from a seeded demo, the V1 validation plan pairs Weekly Verified Project Context Actions (VPCA) and Median Drift Resolution Time with strict trust guardrails (0 unauthorized state changes, false-positive conflict rate) across a 40-case golden eval, concierge pilot, and V1 low-friction ingestion (read-first GitHub/Slack/Linear connectors, push-to-talk capture, and a late-joiner state briefing).`,
     artifactLabel: 'Core APM Takeaway',
     artifact: 'Make trust the feature: knowing when an AI system should stay silent and ask for confirmation is as critical as its reasoning capability.'
   }

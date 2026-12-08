@@ -78,7 +78,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Terminal,
     status: 'Live on Lovable',
     metric: 'Zero Unprompted Alerts',
-    desc: 'Captures explicit project decisions, isolates unconfirmed reports from confirmed state, and catches drift only when asked.'
+    desc: 'Captures explicit decisions, task owners, and extracted doc specs—isolating unconfirmed claims from confirmed state and catching drift only when asked.'
   },
   {
     id: 'finmate',
@@ -90,7 +90,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Database,
     status: 'Live on Lovable',
     metric: '100% Citation-Backed Math',
-    desc: 'Pairs natural voice/receipt capture with deterministic PostgreSQL RPCs to eliminate arithmetic hallucinations.'
+    desc: 'Pairs INR voice, text & receipt OCR capture (Gemini 3.7 Flash) with closed-write PostgreSQL RPCs, 6-month cashflow charts, monthly budgets, and a zero-login /demo.'
   },
   {
     id: 'spaces',
@@ -102,7 +102,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Layers,
     status: 'Live on Lovable',
     metric: 'Zero Cross-Space Bleed',
-    desc: 'Eliminates algorithmic context collapse by partitioning feeds, search, Space AI, and memory across isolated Spaces inside one account.'
+    desc: '9-route Context Firewall partitioning feeds, search, Space AI, Content Player & memory across isolated Spaces over a 44-item catalog in localStorage.'
   },
   {
     id: 'giftverse',
@@ -114,7 +114,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Play,
     status: 'Live on Lovable',
     metric: '30–60s Emotional Payoff',
-    desc: 'Restores the delight of physical unboxing by turning transactional gift vouchers into 30–60s micro-suspense reveals.'
+    desc: 'Turns digital gifts into 30–60s reveal journeys using Gemini 3.5 Flash Director, browser AES-256-GCM (#a=&k= links), 4-digit gating, countdowns, and OAuth /mcp.'
   },
   {
     id: 'truststate',
@@ -124,9 +124,9 @@ const PROTOTYPE_PREVIEWS = [
     url: 'https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app',
     prdUrl: 'https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link',
     icon: ShieldCheck,
-    status: 'Live on Vercel',
-    metric: '<25ms P95 Enforcement SLA',
-    desc: 'Decouples agent state proposals from privileged tool execution via short-lived signed cryptographic leases.'
+    status: 'Live Simulation (Vercel)',
+    metric: 'Target <25ms P95 SLA',
+    desc: 'Client-side 5-screen SecOps simulation demonstrating 3-Tier PES commitments, Sandbox §11 & circuit-breaker rollback (Stage 0 c0a727d on GitHub; preview URL pre-redeploy).'
   },
   {
     id: 'shrh',
@@ -137,8 +137,8 @@ const PROTOTYPE_PREVIEWS = [
     prdUrl: 'https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link',
     icon: ShieldCheck,
     status: 'Live on Vercel',
-    metric: 'Autonomous Safe Triage Gate',
-    desc: 'Autonomous change governance for production AI prompts, isolating semantic drift from operational policy downgrades.'
+    metric: '0.65ms 2D Triage Gate',
+    desc: 'Dual-channel prompt governance (SHA-256 + 50d Classical LSA + 5 constraint extractors) isolating semantic drift from policy downgrades.'
   },
   {
     id: 'dynamic-forms',
@@ -150,7 +150,7 @@ const PROTOTYPE_PREVIEWS = [
     icon: Sparkles,
     status: 'Live on Lovable',
     metric: 'Sub-400ms UI Mutation',
-    desc: 'Turns static questionnaires into responsive visual narrative worlds that dynamically mutate styling based on user intent.'
+    desc: 'Decouples Data Layer from 6 visual Form Worlds & 9 Experience States across 8 input types (deterministic mockProvider MVP behind swappable AIProvider + Supabase RLS).'
   },
   {
     id: 'causalretention',

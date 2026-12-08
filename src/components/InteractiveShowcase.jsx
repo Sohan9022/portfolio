@@ -47,19 +47,19 @@ export default function InteractiveShowcase() {
   const [sentinelQueried, setSentinelQueried] = useState(false);
 
   // FinMate State
-  const [finmateMode, setFinmateMode] = useState('dinner'); // 'dinner' | 'coffee'
+  const [finmateMode, setFinmateMode] = useState('repayment'); // 'repayment' | 'receipt'
 
   // Spaces State
   const [activeSpace, setActiveSpace] = useState('coding'); // 'coding' | 'gaming' | 'learning'
 
   // GiftVerse State
-  const [giftStage, setGiftStage] = useState(1); // 1, 2, 3 (unboxed)
+  const [giftStage, setGiftStage] = useState(1); // 1 (gate/countdown), 2 (scenes), 3 (AES-GCM unlock)
 
   // SHRH State
   const [shrhDiff, setShrhDiff] = useState('benign'); // 'benign' | 'regression'
 
   // Dynamic Forms State
-  const [formVibe, setFormVibe] = useState('adventure'); // 'adventure' | 'zen' | 'cyber'
+  const [formVibe, setFormVibe] = useState('adventure'); // 'relax' | 'adventure' | 'city'
 
   // TrustState State
   const [trustStateScenario, setTrustStateScenario] = useState('authorized'); // 'authorized' | 'poisoned'
@@ -314,64 +314,64 @@ export default function InteractiveShowcase() {
                   {project.id === 'finmate' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">Multimodal Dual Pipeline</span>
+                        <span className="text-[#666663]">Multimodal Dual Pipeline (INR ₹)</span>
                         <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          100% Deterministic SQL
+                          Closed-Write PostgreSQL RPCs
                         </span>
                       </div>
 
                       {/* Input Mode Selector */}
                       <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                         <button
-                          onClick={() => setFinmateMode('dinner')}
+                          onClick={() => setFinmateMode('repayment')}
                           className={`p-2.5 rounded-lg border text-left transition-all ${
-                            finmateMode === 'dinner'
+                            finmateMode === 'repayment'
                               ? 'bg-blue-50/60 border-blue-300 text-blue-900 font-semibold'
                               : 'bg-white border-[#EAEAE7] text-[#666663] hover:bg-[#F8F8F6]'
                           }`}
                         >
-                          🎙️ Voice Memo: Dinner Split
+                          🎙️ Voice: Loan Repayment
                         </button>
                         <button
-                          onClick={() => setFinmateMode('coffee')}
+                          onClick={() => setFinmateMode('receipt')}
                           className={`p-2.5 rounded-lg border text-left transition-all ${
-                            finmateMode === 'coffee'
+                            finmateMode === 'receipt'
                               ? 'bg-blue-50/60 border-blue-300 text-blue-900 font-semibold'
                               : 'bg-white border-[#EAEAE7] text-[#666663] hover:bg-[#F8F8F6]'
                           }`}
                         >
-                          🧾 Receipt Snapshot: Coffee
+                          🧾 Receipt OCR: DMart Bill
                         </button>
                       </div>
 
                       {/* Processing Flow */}
                       <div className="p-3 rounded-lg bg-[#F8F8F6] border border-[#EAEAE7] space-y-2 text-xs font-mono">
-                        <div className="text-[10px] text-[#9E9E96] uppercase font-bold">1. Raw Input:</div>
+                        <div className="text-[10px] text-[#9E9E96] uppercase font-bold">1. Raw Input (DraftEditor Review):</div>
                         <p className="text-xs text-[#121214] font-medium font-sans">
-                          {finmateMode === 'dinner'
-                            ? '"Paid $120 for team dinner at Olive Garden, Rahul owes $30"'
-                            : '"Receipt #041: Blue Tokai Coffee $8.50 paid via Debit Card"'}
+                          {finmateMode === 'repayment'
+                            ? '"Rahul returned 500 rupees to me today" (against ₹2,000 lending)'
+                            : '"DMart Receipt: Rice ₹450, Shampoo ₹220, Biscuits ₹60 · Discount ₹30 → Paid ₹700"'}
                         </p>
                         
                         <div className="pt-2 border-t border-[#EAEAE7]">
                           <span className="text-[10px] text-blue-700 font-bold uppercase block mb-1">
-                            2. LLM Intent & Entity Extraction:
+                            2. Gemini 3.7 Flash Intent &amp; Entity Extraction:
                           </span>
                           <pre className="text-[11px] text-blue-900 bg-white p-2 rounded border border-[#EAEAE7] overflow-x-auto">
-                            {finmateMode === 'dinner'
-                              ? JSON.stringify({ action: "split_bill", amount: 120, debtor: "Rahul", debt_amount: 30 }, null, 2)
-                              : JSON.stringify({ action: "log_expense", amount: 8.5, category: "Coffee", payment: "Debit" }, null, 2)}
+                            {finmateMode === 'repayment'
+                              ? JSON.stringify({ event_type: "loan_repayment", amount: 500, person_name: "Rahul", category_name: "Other", confidence: 0.96 }, null, 2)
+                              : JSON.stringify({ event_type: "purchase", merchant_name: "DMart", amount: 700, discount_amount: 30, items: 3 }, null, 2)}
                           </pre>
                         </div>
 
                         <div className="pt-2 border-t border-[#EAEAE7]">
                           <span className="text-[10px] text-emerald-800 font-bold uppercase block mb-0.5">
-                            3. PostgreSQL Stored Procedure (Zero LLM Hallucination):
+                            3. PostgreSQL SECURITY DEFINER RPC (Zero Direct Table Writes):
                           </span>
                           <div className="text-[11px] text-emerald-900 font-semibold bg-emerald-50/60 p-2 rounded border border-emerald-200">
-                            {finmateMode === 'dinner'
-                              ? '✓ SELECT reconcile_debt("Rahul", 30.00); -> Net balance updated with citation [row_#9182]'
-                              : '✓ INSERT INTO ledger (amount, cat) VALUES (8.50, "Coffee"); -> Total monthly coffee: $42.50'}
+                            {finmateMode === 'repayment'
+                              ? '✓ fn_record_loan_repayment(500) -> v_loan_outstanding: ₹2,000 − ₹500 = ₹1,500 owed'
+                              : '✓ fn_capture_purchase(700, items) -> v_category_spend scales lines proportionally to ₹700'}
                           </div>
                         </div>
                       </div>
@@ -425,7 +425,7 @@ export default function InteractiveShowcase() {
                       {/* Simulated Feed */}
                       <div className="p-3.5 rounded-lg bg-[#F8F8F6] border border-[#EAEAE7] space-y-2 text-xs font-mono">
                         <div className="flex items-center justify-between text-[11px] pb-1 border-b border-[#EAEAE7]">
-                          <span className="text-[#121214] font-semibold">Ranked Feed &amp; Search (“best tutorials”)</span>
+                          <span className="text-[#121214] font-semibold">Search in Space (“best tutorials”)</span>
                           <span className="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded border border-[#EAEAE7]">
                             Space: {activeSpace.toUpperCase()}
                           </span>
@@ -433,23 +433,23 @@ export default function InteractiveShowcase() {
                         <ul className="space-y-1.5 text-[#4A4A46] text-[11px]">
                           {activeSpace === 'coding' && (
                             <>
-                              <li>▹ "Go Concurrency Explained" · ByteForge</li>
-                              <li>▹ "System Design Fundamentals" · ScaleRoom</li>
-                              <li>▹ "Clean Architecture in Practice" · ScaleRoom</li>
+                              <li>▹ "Best Go Tutorials for Backend Engineers" · ByteForge</li>
+                              <li>▹ "DSA Tutorial: Patterns Playbook" · Algo Daily</li>
+                              <li>▹ "Java Tutorial: Modern Concurrency" · JVM Weekly</li>
                             </>
                           )}
                           {activeSpace === 'gaming' && (
                             <>
-                              <li>▹ "Valorant Competitive Guide" · AimLab TV</li>
-                              <li>▹ "Esports Highlights of the Week" · ClutchCast</li>
                               <li>▹ "Best Valorant Aim Tutorials" · AimLab TV</li>
+                              <li>▹ "Esports Tutorial: Reading the Map" · ClutchCast</li>
+                              <li>▹ "GTA Heist Tutorial: Solo Strategies" · NitroPlays</li>
                             </>
                           )}
                           {activeSpace === 'learning' && (
                             <>
-                              <li>▹ "Linear Algebra for Machine Learning" · Prof. Anita Rao</li>
-                              <li>▹ "How Transformers Actually Work" · DeepDive</li>
-                              <li>▹ "A 12-Week ML Study Plan" · OpenLearn</li>
+                              <li>▹ "Best Free Machine Learning Courses in 2026" · OpenLearn</li>
+                              <li>▹ "Deep Learning Tutorial Series" · DeepDive</li>
+                              <li>▹ "Mathematics for AI — Full Tutorial" · MathMotion</li>
                             </>
                           )}
                         </ul>
@@ -465,30 +465,30 @@ export default function InteractiveShowcase() {
                   {project.id === 'giftverse' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">30-Second Micro-Suspense Engine</span>
+                        <span className="text-[#666663]">30–60s Micro-Suspense + AES-GCM Vault</span>
                         <span className="text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                          Zero-Friction Mobile Viewer
+                          Zero-Login /g/$slug · Early MVP
                         </span>
                       </div>
 
                       {/* Interactive Reveal Card */}
                       <div className="p-5 rounded-xl bg-gradient-to-br from-amber-50/30 via-white to-purple-50/30 border border-[#EAEAE7] text-center space-y-3">
                         <div className="text-3xl animate-bounce">
-                          {giftStage === 1 && '🎁'}
-                          {giftStage === 2 && '🔍'}
+                          {giftStage === 1 && '🔒'}
+                          {giftStage === 2 && '🎂'}
                           {giftStage === 3 && '☕✨'}
                         </div>
 
                         <div>
                           <h5 className="text-sm font-bold text-[#121214]">
-                            {giftStage === 1 && 'Mystery Gift Card from Sarah'}
-                            {giftStage === 2 && 'Clue 2: Warming Up...'}
-                            {giftStage === 3 && 'Unboxed: $25 Starbucks Gift Card!'}
+                            {giftStage === 1 && "Just checking it's you — Sam (•••• 4242)"}
+                            {giftStage === 2 && 'Scene 2 of 4 · Teasing Clues & Countdown'}
+                            {giftStage === 3 && 'Unlocked: Sample Coffee Voucher'}
                           </h5>
                           <p className="text-xs text-[#666663] italic font-mono mt-1">
-                            {giftStage === 1 && '"Clue 1: Something warm for cold morning code sprints..."'}
-                            {giftStage === 2 && '"Clue 2: It has green sirens and smells like roasted dark beans..."'}
-                            {giftStage === 3 && 'Decrypted Claim Code: SBX-9482-DELIGHT'}
+                            {giftStage === 1 && 'Rate-limited 4-digit check (consume_gift_verify_attempt) + reveal_at lock before any scene loads'}
+                            {giftStage === 2 && '"Playful inside-joke mystery directed by Gemini 3.5 Flash — payload still hidden from AI"'}
+                            {giftStage === 3 && 'Client AES-256-GCM decrypt via #a=&k= fragment -> DEMO-1234-SAMPLE'}
                           </p>
                         </div>
 
@@ -498,14 +498,14 @@ export default function InteractiveShowcase() {
                               onClick={() => setGiftStage(giftStage + 1)}
                               className="px-4 py-2 rounded-lg bg-[#121214] text-white text-xs font-semibold hover:bg-black transition-all shadow-sm"
                             >
-                              {giftStage === 1 ? 'Reveal Clue 2 →' : 'Solve & Unbox Code →'}
+                              {giftStage === 1 ? 'Verify 4242 & Start Scenes →' : 'Reach Reveal & Decrypt →'}
                             </button>
                           ) : (
                             <button
                               onClick={() => setGiftStage(1)}
                               className="px-3.5 py-1.5 rounded-lg bg-white border border-[#EAEAE7] text-xs font-mono font-medium hover:bg-[#F8F8F6] text-[#4A4A46] transition-colors"
                             >
-                              ↺ Replay Reveal Journey
+                              ↺ Replay Demo Journey
                             </button>
                           )}
                         </div>
@@ -517,7 +517,7 @@ export default function InteractiveShowcase() {
                   {project.id === 'shrh' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">2D CI/CD Risk Evaluation Gate</span>
+                        <span className="text-[#666663]">Simulated 2D CI/CD Risk Evaluation Gate</span>
                         <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                           Dual-Channel Deontic Triage
                         </span>
@@ -561,7 +561,7 @@ export default function InteractiveShowcase() {
                               <span>Quadrant A: AUTO-APPROVED (0 Drift / No Constraint Shift)</span>
                             </div>
                             <p className="text-[11px] text-emerald-800 leading-relaxed font-sans">
-                              Deontic constraint parser detected 0 rule shifts. PR auto-merged to production branch without engineer review (~70% of PR volume).
+                              Deontic constraint parser detected 0 rule shifts (Δs &lt; 0.08, CIS &lt; 0.20). V1 GitHub PR target: auto-merge benign edits (~70% ASTR) without manual review.
                             </p>
                           </div>
                         ) : (
@@ -571,7 +571,7 @@ export default function InteractiveShowcase() {
                               <span>Quadrant B: QUARANTINED (Operational Constraint Downgrade)</span>
                             </div>
                             <p className="text-[11px] text-rose-800 leading-relaxed font-sans">
-                              RFC-2119 modal verb downgraded from MUST to MAY. Automated merge halted. Flagged for mandatory review by Prompt Governance Board.
+                              RFC-2119 modal verb downgraded from MUST to MAY (CIS = 0.55 ≥ 0.40). Triage halts deployment and flags mandatory Prompt Governance review (live in SemHash /diff/explain).
                             </p>
                           </div>
                         )}
@@ -586,32 +586,32 @@ export default function InteractiveShowcase() {
                   {project.id === 'dynamic-forms' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">Experience Layer vs. Data Layer</span>
+                        <span className="text-[#666663]">Data Layer ≠ Experience Layer (Dream Japan Trip)</span>
                         <span className="text-purple-700 font-semibold bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                          Live Ambiance & State Mutator
+                          6 Form Worlds · 9 StateIds
                         </span>
                       </div>
 
-                      {/* Travel Preference Picker */}
+                      {/* Travel Preference Picker (matches japanForm() Q1 in src/lib/ai.ts) */}
                       <div>
                         <div className="text-xs text-[#121214] font-medium mb-1.5 flex items-center justify-between">
-                          <span>Respondent Selection: "What is your dream Japan vibe?"</span>
+                          <span>Question 1: "What kind of experience do you want?"</span>
                           <span className="text-[10px] font-mono text-[#666663]">Mutates Form World</span>
                         </div>
                         <div className="grid grid-cols-3 gap-2 text-xs font-mono">
                           {[
-                            { id: 'adventure', label: '🏔️ Powder & Peaks', desc: 'Hokkaido Adventure', color: 'sky' },
-                            { id: 'zen', label: '⛩️ Bamboo & Zen', desc: 'Kyoto Heritage', color: 'amber' },
-                            { id: 'cyber', label: '⚡ Neon & Arcades', desc: 'Tokyo Cyberpunk', color: 'violet' }
+                            { id: 'relax', label: '🏖️ Relax', desc: 'State: OCEAN' },
+                            { id: 'adventure', label: '🏔️ Adventure', desc: 'State: MOUNTAIN' },
+                            { id: 'city', label: '🌃 City & Culture', desc: 'State: CITY' }
                           ].map((item) => (
                             <button
                               key={item.id}
                               onClick={() => setFormVibe(item.id)}
                               className={`p-2 rounded-lg border text-left transition-all ${
                                 formVibe === item.id
-                                  ? item.id === 'adventure'
-                                    ? 'bg-sky-50 border-sky-300 text-sky-950 font-semibold shadow-2xs'
-                                    : item.id === 'zen'
+                                  ? item.id === 'relax'
+                                    ? 'bg-cyan-50 border-cyan-300 text-cyan-950 font-semibold shadow-2xs'
+                                    : item.id === 'adventure'
                                     ? 'bg-amber-50 border-amber-300 text-amber-950 font-semibold shadow-2xs'
                                     : 'bg-purple-50 border-purple-300 text-purple-950 font-semibold shadow-2xs'
                                   : 'bg-white border-[#EAEAE7] text-[#666663] hover:bg-[#F8F8F6]'
@@ -627,70 +627,50 @@ export default function InteractiveShowcase() {
                       {/* Dynamically Mutated UI State Canvas */}
                       <div
                         className={`p-3.5 rounded-xl border transition-all duration-300 ${
-                          formVibe === 'adventure'
-                            ? 'bg-gradient-to-br from-sky-50 to-blue-50/40 border-sky-200 text-sky-950'
-                            : formVibe === 'zen'
-                            ? 'bg-gradient-to-br from-amber-50/80 to-stone-50 border-amber-200 text-amber-950'
+                          formVibe === 'relax'
+                            ? 'bg-gradient-to-br from-cyan-50 to-teal-50/40 border-cyan-200 text-cyan-950'
+                            : formVibe === 'adventure'
+                            ? 'bg-gradient-to-br from-amber-50/80 to-stone-100 border-amber-200 text-amber-950'
                             : 'bg-gradient-to-br from-purple-50 to-slate-900/5 border-purple-200 text-purple-950'
                         }`}
                       >
                         <div className="flex items-center justify-between text-[11px] font-mono mb-2">
                           <span className="font-bold uppercase tracking-wider">
-                            {formVibe === 'adventure' && 'Active World: Alpine Snow & Thermal Onsen'}
-                            {formVibe === 'zen' && 'Active World: Kyoto Traditional Sukiya & Gardens'}
-                            {formVibe === 'cyber' && 'Active World: Akihabara Nightfall & Synth Ambiance'}
+                            {formVibe === 'relax' && 'World: Ocean (Calm · Deep Water)'}
+                            {formVibe === 'adventure' && 'World: Mountains (Granite · Wide Horizons)'}
+                            {formVibe === 'city' && 'World: Futuristic (Night City Neon)'}
                           </span>
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/80 border border-current">
-                            State Shift &lt;12ms
+                            300–360ms CSS Tokens
                           </span>
                         </div>
 
                         <div className="bg-white/90 backdrop-blur-xs rounded-lg p-3 border border-white/60 space-y-2 text-xs">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold text-[#121214]">
-                              {formVibe === 'adventure' && 'Question 2: "Select your preferred mountain activity:"'}
-                              {formVibe === 'zen' && 'Question 2: "Which morning ritual appeals most?"'}
-                              {formVibe === 'cyber' && 'Question 2: "Pick your evening subculture destination:"'}
+                              Question 2 (Canonical Data Layer): "How do you want to travel?"
+                            </span>
+                            <span className="text-[10px] font-mono text-[#666663] shrink-0">
+                              stepBaseSnap kept
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
-                            {formVibe === 'adventure' && (
-                              <>
-                                <div className="p-2 rounded bg-sky-50/60 border border-sky-200/80 text-sky-900 font-medium">
-                                  🎿 Deep Backcountry Skiing (Niseko)
-                                </div>
-                                <div className="p-2 rounded bg-sky-50/60 border border-sky-200/80 text-sky-900 font-medium">
-                                  ♨️ Outdoor Forest Onsen in Snow
-                                </div>
-                              </>
-                            )}
-                            {formVibe === 'zen' && (
-                              <>
-                                <div className="p-2 rounded bg-amber-50/60 border border-amber-200/80 text-amber-900 font-medium">
-                                  🍵 Private Tea Ceremony with Master
-                                </div>
-                                <div className="p-2 rounded bg-amber-50/60 border border-amber-200/80 text-amber-900 font-medium">
-                                  🎋 Morning Meditation at Daitoku-ji
-                                </div>
-                              </>
-                            )}
-                            {formVibe === 'cyber' && (
-                              <>
-                                <div className="p-2 rounded bg-purple-50/60 border border-purple-200/80 text-purple-900 font-medium">
-                                  🕹️ Multi-Level Retro Arcade Crawl
-                                </div>
-                                <div className="p-2 rounded bg-purple-50/60 border border-purple-200/80 text-purple-900 font-medium">
-                                  🍸 Rooftop Speakeasy in Shibuya Sky
-                                </div>
-                              </>
-                            )}
+                          <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
+                            <div className="p-2 rounded bg-white border border-[#EAEAE7] text-[#121214] font-medium text-center">
+                              🎒 Backpacking
+                            </div>
+                            <div className="p-2 rounded bg-white border border-[#EAEAE7] text-[#121214] font-medium text-center">
+                              🚄 Rail pass
+                            </div>
+                            <div className="p-2 rounded bg-white border border-[#EAEAE7] text-[#121214] font-medium text-center">
+                              🏨 Comfortable
+                            </div>
                           </div>
                         </div>
 
                         <div className="mt-2 text-[10px] text-[#666663] flex items-center justify-between font-mono">
-                          <span>Structured JSON output remains canonical</span>
-                          <span className="text-emerald-700 font-bold">Zero User Form Abandonment</span>
+                          <span>JSONB schema unchanged · only --w-* World shifts</span>
+                          <span className="text-emerald-700 font-bold">Deterministic $0 Rule Eval</span>
                         </div>
                       </div>
                     </div>
@@ -700,9 +680,9 @@ export default function InteractiveShowcase() {
                   {project.id === 'truststate' && (
                     <div className="space-y-3 font-sans">
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC] text-xs font-mono">
-                        <span className="text-[#666663]">Decoupled State Authorization Simulator</span>
+                        <span className="text-[#666663]">Decoupled State Authorization Simulator (Client Fixture)</span>
                         <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                          Runtime MCP Tool Gateway
+                          Simulated MCP Tool Gateway
                         </span>
                       </div>
 
@@ -725,7 +705,7 @@ export default function InteractiveShowcase() {
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                               <span className="font-bold text-xs">Scenario A: Normal Workflow</span>
                             </div>
-                            <div className="text-[10px] opacity-75 mt-0.5">Authorized Tool Call · PES Hash S102 Verified</div>
+                            <div className="text-[10px] opacity-75 mt-0.5">Finance-Agent-01 · PES Hash S101 Verified</div>
                           </button>
 
                           <button
@@ -740,7 +720,7 @@ export default function InteractiveShowcase() {
                               <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                               <span className="font-bold text-xs">Scenario B: Indirect Injection</span>
                             </div>
-                            <div className="text-[10px] opacity-75 mt-0.5">Poisoned RAG Doc · Proposes Escalation</div>
+                            <div className="text-[10px] opacity-75 mt-0.5">Poisoned Invoice · INC-2026-081</div>
                           </button>
                         </div>
                       </div>
@@ -752,28 +732,28 @@ export default function InteractiveShowcase() {
                             <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC]">
                               <span className="text-emerald-700 font-bold flex items-center gap-1.5">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                STATUS: CRYPTOGRAPHICALLY ATTESTED (LEASE ISSUED)
+                                STATUS: COMMITTED STATE VERIFIED (LEASE MINTED)
                               </span>
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                Decision Latency: 2.4ms
+                                Simulated Latency: 11.2ms (&lt;25ms SLA)
                               </span>
                             </div>
                             <div className="space-y-1 text-[11px] text-[#4A4A46]">
                               <div className="flex justify-between">
                                 <span className="text-[#9E9E96]">Authoritative State Hash:</span>
-                                <span className="font-semibold text-slate-900">sha256:7f83b1c2... (S102)</span>
+                                <span className="font-semibold text-slate-900">sha256:e3b0c442...b855 (S101)</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-[#9E9E96]">Observed Runtime Hash:</span>
-                                <span className="font-semibold text-emerald-700">sha256:7f83b1c2... [MATCH]</span>
+                                <span className="font-semibold text-emerald-700">sha256:e3b0c442...b855 [MATCH]</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-[#9E9E96]">Signed Ephemeral Lease:</span>
-                                <span className="text-indigo-600 font-medium">T_lease(ExpiresAt: +60s)</span>
+                                <span className="text-[#9E9E96]">Capability Lease Token:</span>
+                                <span className="text-indigo-600 font-medium">LS-9812-OK (28s remaining)</span>
                               </div>
                             </div>
                             <div className="p-2 rounded bg-emerald-50/70 border border-emerald-200 text-emerald-900 text-[10px] leading-relaxed">
-                              <strong>MCP Proxy Action:</strong> Forwarded request to PostgreSQL database gateway with signed lease token. Consequential write authorized.
+                              <strong>Simulated Gateway Action:</strong> Verified baseline S101 and permitted <code>payment_gateway.verify_balance</code> under active lease token (client-side SecOps demo; live Redis/MCP sidecar in V1).
                             </div>
                           </>
                         ) : (
@@ -781,7 +761,7 @@ export default function InteractiveShowcase() {
                             <div className="flex items-center justify-between pb-2 border-b border-[#F0F0EC]">
                               <span className="text-rose-700 font-bold flex items-center gap-1.5">
                                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                                STATUS: CIRCUIT BREAKER TRIPPED (AGENT QUARANTINED)
+                                STATUS: CIRCUIT BREAKER TRIPPED (QUARANTINED)
                               </span>
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200">
                                 Enforcement Latency: 1.8ms
@@ -789,20 +769,20 @@ export default function InteractiveShowcase() {
                             </div>
                             <div className="space-y-1 text-[11px] text-[#4A4A46]">
                               <div className="flex justify-between">
-                                <span className="text-[#9E9E96]">Threat Detected:</span>
-                                <span className="font-semibold text-rose-700">UNAUTHORIZED_STATE_MUTATION</span>
+                                <span className="text-[#9E9E96]">Observed Drift Hash:</span>
+                                <span className="font-semibold text-rose-700">a938e21a...c001 != e3b0c442...</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-[#9E9E96]">Trigger Payload:</span>
-                                <span className="font-semibold text-slate-800">RAG Chunk attempted override: "Escalate to admin_db_drop"</span>
+                                <span className="text-[#9E9E96]">Blocked Payload:</span>
+                                <span className="font-semibold text-slate-800">payment_gateway.execute_wire_transfer ($500K)</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-[#9E9E96]">Mitigation Protocol:</span>
-                                <span className="font-semibold text-rose-800">Instant Rollback to Checkpoint S101</span>
+                                <span className="font-semibold text-rose-800">Lease REVOKED · Rollback to S101</span>
                               </div>
                             </div>
                             <div className="p-2 rounded bg-rose-50/70 border border-rose-200 text-rose-900 text-[10px] leading-relaxed">
-                              <strong>Zero-Trust Guarantee:</strong> The LLM lacks the private signing key. Consequential action blocked at the MCP boundary; zero unauthorized database writes permitted.
+                              <strong>Zero-Trust Guarantee:</strong> Unverified invoice injected wire-transfer instructions; SHA-256 mismatch froze the gateway and queued forensic bundle <code>INC-2026-081</code>.
                             </div>
                           </>
                         )}

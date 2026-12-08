@@ -69,13 +69,13 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
     {
       group: 'Live Systems, Prototypes & Engines',
       items: [
-        { label: 'TrustState Control Plane', desc: 'Zero-trust runtime integrity & MCP lease gateway for AI agents', url: 'https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app', icon: ShieldCheck, isExternal: true },
-        { label: 'SHRH Triage Gate', desc: 'Autonomous prompt change governance & 4-quadrant triage', url: 'https://sem-hash.vercel.app', icon: ShieldCheck, isExternal: true },
+        { label: 'TrustState Control Plane', desc: 'Client-side 5-screen SecOps simulation: 3-Tier PES, Sandbox §11 & INC-2026-081 rollback (Stage 0 c0a727d on GitHub)', url: 'https://trust-state-qnkc9zvwy-sun-6b0b.vercel.app', icon: ShieldCheck, isExternal: true },
+        { label: 'SHRH Triage Gate', desc: '11-view SemHash v4.1 console: SHA-256, 50d LSA + 2D constraint triage & 416-d image hash', url: 'https://sem-hash.vercel.app', icon: ShieldCheck, isExternal: true },
         { label: 'Project Sentinel', desc: 'Silent-by-default decision & drift detection agent', url: 'https://echo-sentinel-08.lovable.app', icon: Terminal, isExternal: true },
-        { label: 'FinMate AI Voice Memory', desc: 'Multimodal capture + deterministic SQL stored procedures', url: 'https://tell-finmate-ai.lovable.app', icon: Database, isExternal: true },
-        { label: 'Spaces Context Switch', desc: 'Context Firewall across Learning, Coding, Gaming & Music (9-route app)', url: 'https://space-context-switch.lovable.app', icon: Layers, isExternal: true },
-        { label: 'Dynamic Narrative Forms', desc: 'Responsive narrative form worlds with real-time UI mutation', url: 'https://dynamic-narrative-forms.lovable.app', icon: Sparkles, isExternal: true },
-        { label: 'GiftVerse Moments', desc: 'Interactive 30-60s suspense unboxing engine', url: 'https://gift-verse-moments.lovable.app', icon: Play, isExternal: true },
+        { label: 'FinMate AI Voice Memory', desc: 'INR multimodal capture, 17 PostgreSQL RPCs, monthly budgets & zero-login /demo', url: 'https://tell-finmate-ai.lovable.app', icon: Database, isExternal: true },
+        { label: 'Spaces Context Switch', desc: 'Context Firewall across Learning, Coding, Gaming & Music (9-route app + Content Player)', url: 'https://space-context-switch.lovable.app', icon: Layers, isExternal: true },
+        { label: 'Dynamic Narrative Forms', desc: '6 Form Worlds, 9 States, 8 inputs & Supabase RLS (deterministic mockProvider MVP + /demo)', url: 'https://dynamic-narrative-forms.lovable.app', icon: Sparkles, isExternal: true },
+        { label: 'GiftVerse Moments', desc: 'Gemini 3.5 Flash Director, AES-256-GCM #a=&k= links, 4-digit gate, /demo & OAuth /mcp', url: 'https://gift-verse-moments.lovable.app', icon: Play, isExternal: true },
         { label: 'Adaptive UX Framework Prototype', desc: 'Refine UPI app frontend interactive Figma sandbox', url: 'https://www.figma.com/make/PWbUyJaOpqKLsqVlDpJOdG/Refine-UPI-app-frontend?t=aZVJGio9dMWpELlU-1', icon: Play, isExternal: true },
         { label: 'CausalRetention Decision Engine', desc: 'Prescriptive uplift (CATE) & Knapsack budget optimization (+752% ROI)', url: 'https://causal-retention.streamlit.app', icon: TrendingUp, isExternal: true },
         { label: 'FlashDrop ACID Engine', desc: 'High-concurrency inventory platform with 0% overselling guarantee', url: 'https://github.com/Sohan9022/Flash-Drop', icon: Zap, isExternal: true },
@@ -84,13 +84,13 @@ export default function CommandMenu({ isOpen, onClose, onOpenNova }) {
     {
       group: 'Notion PRDs & Specifications',
       items: [
-        { label: 'TrustState PRD & Architecture', desc: 'Zero-trust runtime integrity for autonomous AI agents', url: 'https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link', icon: FileText, isExternal: true },
-        { label: 'SHRH PRD', desc: 'Dual-channel 2D triage (Δs, CIS), live console audit & V1 CI/CD spec', url: 'https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link', icon: FileText, isExternal: true },
+        { label: 'TrustState PRD & Architecture', desc: 'v2.0 PRD: VPTE North Star, RFC 8785, client-side fixture scope & V1 LangGraph/MCP roadmap', url: 'https://app.notion.com/p/TrustState-3f253f22e2b0806b8cfbfa976db926d1?source=copy_link', icon: FileText, isExternal: true },
+        { label: 'SHRH PRD', desc: 'Dual-channel 2D triage (Δs, CIS), exact thresholds (Δs ≥ 0.55 / CIS ≥ 0.40) & V1 CI/CD spec', url: 'https://app.notion.com/p/SHRH-3d553f22e2b08035b164f88ad01b17b2?source=copy_link', icon: FileText, isExternal: true },
         { label: 'Project Sentinel PRD', desc: 'Full Product Requirements & Decision Log', url: 'https://app.notion.com/p/PROJECT-SENTINEL-3d053f22e2b0800d891bd24a7f914c07?source=copy_link', icon: FileText, isExternal: true },
-        { label: 'FinMate AI PRD', desc: 'Multimodal Parser & Deterministic SQL Architecture', url: 'https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link', icon: FileText, isExternal: true },
+        { label: 'FinMate AI PRD', desc: 'Gemini 3.7 Flash parser, 17 PostgreSQL RPCs, budgets & provenance schema', url: 'https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link', icon: FileText, isExternal: true },
         { label: 'Spaces PRD', desc: 'Contextual Personalization, WRCS Metrics & Context Firewall Spec', url: 'https://app.notion.com/p/SPACES-3ce53f22e2b0805db12ef30ed696c7b5?source=copy_link', icon: FileText, isExternal: true },
-        { label: 'Dynamic Forms PRD', desc: 'Experience Director & adaptive UI mutation spec', url: 'https://app.notion.com/p/DYNAMIC-FORMS-3d053f22e2b080ee849ce455ae22c3a8?source=copy_link', icon: FileText, isExternal: true },
-        { label: 'GiftVerse PRD', desc: 'Experience Director & Encrypted Payload Spec', url: 'https://app.notion.com/p/GIFTVVERSE-3d053f22e2b0804b8b90cf6da95b931f?source=copy_link', icon: FileText, isExternal: true },
+        { label: 'Dynamic Forms PRD', desc: 'Data vs. Experience Layer, 6 Form Worlds, QCR NSM & live audit', url: 'https://app.notion.com/p/DYNAMIC-FORMS-3d053f22e2b080ee849ce455ae22c3a8?source=copy_link', icon: FileText, isExternal: true },
+        { label: 'GiftVerse PRD', desc: 'AI Director, AES-256-GCM fragment isolation, CGE metric & MCP spec', url: 'https://app.notion.com/p/GIFTVVERSE-3d053f22e2b0804b8b90cf6da95b931f?source=copy_link', icon: FileText, isExternal: true },
         { label: 'AI Asana Analyst PRD', desc: 'Edge CV vs. Asynchronous GenAI for posture analytics', url: 'https://app.notion.com/p/AI-ASANA-ANALYST-3ed53f22e2b080aebdd9ec74e5845aba?source=copy_link', icon: FileText, isExternal: true },
         { label: 'CausalRetention Notion PRD', desc: 'Prescriptive uplift (CATE), T-Learner XGBoost & Knapsack budget solver', url: 'https://app.notion.com/p/CausalRetention-3fa53f22e2b0808799fbe22b71014f30?source=copy_link', icon: FileText, isExternal: true },
         { label: 'FlashDrop Architecture Notes', desc: 'Database blueprint, InnoDB row locking, 3NF ACID schema & MySQL events', url: 'https://app.notion.com/p/Flash-Drop-3f353f22e2b08003a2cec7bf2797aa07?source=copy_link', icon: FileText, isExternal: true }

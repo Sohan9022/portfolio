@@ -5,29 +5,29 @@ export const PROJECTS = [
     title: 'GiftVerse AI',
     subtitle: 'Digital Gifting Reveal Experiences',
     category: 'Consumer AI · Interactive UX',
-    badges: ['Live Prototype', 'Notion PRD'],
+    badges: ['Live Working App', 'Notion PRD'],
     status: 'Live Working App',
     hasLiveDemo: true,
     liveUrl: 'https://gift-verse-moments.lovable.app',
     notionUrl: 'https://app.notion.com/p/GIFTVVERSE-3d053f22e2b0804b8b90cf6da95b931f?source=copy_link',
-    summary: 'Restores the emotional joy of unboxing by turning transactional gift card codes into 30–60 second interactive reveal journeys.',
+    summary: 'Restores the emotional joy of unboxing by turning transactional gift card codes into 30–60 second interactive reveal journeys—keeping gift payloads isolated from AI and sealed client-side.',
     thesis: 'Digital gifting has become completely transactional—a code sent over chat lacks emotional anticipation. A short, interactive suspense reveal restores the visceral delight of physical unboxing without user fatigue.',
     problem: 'Digital gift cards are friction-free to send, but sterile to receive. Recipients simply copy an alphanumeric string, stripping away the emotional connection, surprise, and delight of gift-giving.',
-    insight: '30–60 second time-boxed suspense journeys maximize emotional payoff. Long games cause recipient impatience; instant codes cause indifference. The sweet spot is micro-suspense with dynamic clues.',
+    insight: '30–60 second time-boxed suspense journeys maximize emotional payoff. Long games cause recipient impatience; instant codes cause indifference. The sweet spot is micro-suspense choreographed from creative metadata while the actual gift code stays strictly isolated from AI prompts.',
     architecture: [
-      'AI Experience Director: Choreographs reveal pacing, customized clues, and ambient visual moods from sender prompts',
-      'Encrypted Payload Isolation: Gift codes remain securely encrypted in the database until the reveal climax triggers',
-      'Zero-Friction Mobile Viewer: Universal lightweight web client requiring zero account registration for recipients',
+      'AI Experience Director (Gemini 3.5 Flash): Single-sentence brief inference (<=3 clarifying questions), 3 structural concepts with ConceptTrailer previews, 5 Director Dials, Scene Wands & 6-check Experience Review',
+      'Client-Side AES-256-GCM & Recipient Gate: Gift codes/files (<=2 MB) never hit AI prompts; encrypted in-browser with #a=&k= fragment keys, SHA-256 gift_link_token_hash, rate-limited 4-digit check (consume_gift_verify_attempt) & reveal_at countdowns (Early MVP prototype)',
+      '16-Route Full-Stack App + OAuth /mcp Server: AI Create, From Scratch, 8 Occasion Templates, zero-login /demo & /g/$slug viewer, Google/Lovable auth auto-claim, and read-only MCP tools exposing scene outlines without private payloads',
     ],
-    tradeoffs: 'Excluded physical logistics and third-party vendor checkouts in V1 to focus entirely on instant, frictionless digital reveal delight.',
-    specDetails: 'Lovable MVP with interactive reveal flow, creator studio dashboard, and complete Notion PRD with user journeys.',
+    tradeoffs: 'Excluded physical logistics, third-party vendor checkouts, and automated SMS/email delivery in MVP to focus 100% on the 30–60s reveal experience; keeps payloads inline in PostgreSQL with explicit Early MVP sample-file warnings instead of audited KMS/object storage.',
+    specDetails: '16-route full-stack Lovable app (AI Create, 5 Director Dials, Scene Wands, 8 Templates, AES-256-GCM #a=&k= links, 4-digit check, reveal_at lock, zero-login /demo, OAuth /mcp server) + Notion PRD with CGE North Star & V1 validation plan.',
     diagramType: 'reveal-flow',
     diagramData: {
       steps: [
-        { label: 'Sender Prompt', desc: 'Tone & Clue Context' },
-        { label: 'Micro-Suspense', desc: '30s Dynamic Clues' },
-        { label: 'Encrypted Vault', desc: 'Decrypt at Climax' },
-        { label: 'Delight Moment', desc: 'Verified Claim' }
+        { label: 'Brief -> 3 Arcs', desc: 'Gemini 3.5 Flash Director' },
+        { label: '4-Digit + Timer', desc: 'Rate-Limited Countdown' },
+        { label: 'Interactive Scenes', desc: '30–60s Micro-Suspense' },
+        { label: 'AES-GCM Unlock', desc: '#a=&k= Fragment Decrypt' }
       ]
     }
   },
@@ -52,7 +52,7 @@ export const PROJECTS = [
       'V1/V2 Context Firewall & SDK Path: Enforces pre-retrieval space_id filtering across event pipelines and Space-scoped vector namespaces before exposing a reusable Context API',
     ],
     tradeoffs: 'Mocked production ML/vector infra in MVP ("make the contextual state real") and enforced zero cross-Space behavioral bleed by default—sacrificing incidental cross-hobby serendipity until opt-in V1 bridges.',
-    specDetails: '9-route Lovable client prototype (Space Hub, Space Feed, /demo & /settings Firewall toggle, Search, Space AI, Memory, 3 PM Essays) + audited Notion PRD with WRCS North Star & V1 A/B test plan.',
+    specDetails: '9-route Lovable client prototype (Space Hub, Space Feed, /demo & /settings Firewall toggle, Search, Space AI, Memory, Content Player + Quick Notes, 3 PM Essays) + audited Notion PRD with WRCS North Star & V1 A/B test plan.',
     diagramType: 'firewall',
     diagramData: {
       spaces: [
@@ -68,29 +68,29 @@ export const PROJECTS = [
     title: 'FinMate AI',
     subtitle: 'Personal Finance Memory',
     category: 'FinTech · Multimodal AI',
-    badges: ['Live Prototype', 'Notion PRD'],
+    badges: ['Live Working App', 'Notion PRD'],
     status: 'Live Working App',
     hasLiveDemo: true,
     liveUrl: 'https://tell-finmate-ai.lovable.app',
     notionUrl: 'https://app.notion.com/p/FINMATE-AI-3d053f22e2b080479a82e50becf237f2?source=copy_link',
-    summary: 'Conversational expense memory pairing frictionless multimodal capture with 100% deterministic, citation-backed SQL accounting.',
+    summary: 'Conversational INR personal finance memory pairing multimodal capture (voice, text, receipt OCR) with a closed-write PostgreSQL RPC ledger, monthly budgets, and citation-backed answers.',
     thesis: 'Users abandon manual expense apps due to 6-field forms, but conversational LLMs hallucinate math. The winning architecture uses AI solely for unstructured intent extraction while delegating arithmetic to deterministic database RPCs.',
     problem: 'Manual expense logging demands tedious data entry per transaction, causing steep drop-off. Conversely, pure LLM conversational finance agents hallucinate numbers, making them unacceptable for real financial trust.',
-    insight: 'Separate parsing from calculation. The LLM extracts entities (amount, category, vendor, informal loans); deterministic PostgreSQL Stored Procedures perform 100% of arithmetic and balance aggregations.',
+    insight: 'Separate parsing from calculation. Gemini 3.7 Flash extracts INR entities (expense, itemized purchase, income, lending, borrowing, repayments) into a reviewable DraftEditor; deterministic PostgreSQL SECURITY DEFINER RPCs and security_invoker views perform 100% of writes and arithmetic.',
     architecture: [
-      'Multimodal Ingestion: Fast capture via voice notes, receipt OCR snapshots, and natural chat messages',
-      'Deterministic SQL Engine: Concurrency-safe PostgreSQL RPCs for all running balances and loan reconciliations',
-      'Evidence-Linked Ledger: Every AI answer provides clickable citations to the exact underlying transaction rows',
+      'Multimodal Ingestion & Draft Review (Gemini 3.7 Flash): Voice transcription, text parsing, receipt OCR itemization, and manual entry converge on DraftEditor before persistence',
+      'Closed-Write PostgreSQL Engine: Zero direct table writes—17 SECURITY DEFINER RPCs (fn_capture_*, fn_record_*, fn_correct_*, fn_dashboard_summary) & 5 security_invoker views with immutable ai_extraction & user_correction logs',
+      'Cash Flow Insights, Budgets & Zero-Login /demo: 6-month Cash Flow & Spending Mix charts, overall/category monthly_budget pace meters, custom CategoryManager CRUD, and pre-prepared zero-login /demo walkthrough',
     ],
-    tradeoffs: 'Rejected automatic background SMS scraping in V1 to maintain strict user privacy and build transparent customer trust.',
-    specDetails: 'Production-ready Lovable MVP with voice transcription, informal debt tracker, and comprehensive Notion PRD.',
+    tradeoffs: 'Rejected automatic background SMS scraping, bank/UPI execution, and LLM-computed arithmetic in V1 to protect privacy and guarantee zero math hallucination.',
+    specDetails: '10-route full-stack Lovable app (zero-login /demo, /dashboard with 6-mo cashflow & monthly budgets, /add, /ask, /history, /event/$id provenance, /profile) + 7-subtype PostgreSQL RPC schema & Notion PRD.',
     diagramType: 'dual-pipeline',
     diagramData: {
       steps: [
-        { channel: 'Multimodal Input', role: 'Voice / Receipt / Text' },
-        { channel: 'LLM Parser', role: 'Intent & Entity Extraction' },
-        { channel: 'PostgreSQL RPC', role: 'Deterministic Arithmetic' },
-        { channel: 'Auditable Output', role: '100% Citation-Backed Total' }
+        { channel: 'Multimodal Input', role: 'Voice / Receipt / Text (₹)' },
+        { channel: 'Gemini 3.7 Parser', role: 'Intent & Entity Draft' },
+        { channel: 'PostgreSQL RPCs', role: 'Closed-Write Deterministic SQL' },
+        { channel: 'Auditable Output', role: 'Citation-Backed Ledger & Budgets' }
       ]
     }
   },
@@ -105,17 +105,17 @@ export const PROJECTS = [
     hasLiveDemo: true,
     liveUrl: 'https://echo-sentinel-08.lovable.app',
     notionUrl: 'https://app.notion.com/p/PROJECT-SENTINEL-3d053f22e2b0800d891bd24a7f914c07?source=copy_link',
-    summary: 'A "Silent by Default" AI project-memory agent that records explicit decisions, separates reported updates from confirmed state, and catches drift only when asked.',
+    summary: 'A "Silent by Default" AI project-memory workspace connecting explicit decisions, task assignees, and extracted doc specs—isolating reported updates from confirmed state and catching drift only when asked.',
     thesis: 'Unsolicited AI bot alerts and silent state mutations destroy engineering team trust. An effective project-memory agent stays silent until queried, separates what someone reported from what the team confirmed, and preserves superseded decisions in history.',
     problem: 'Project decisions and commitments scatter across meetings, chat, docs, and trackers. Verbal updates get mistaken for completed tasks while obsolete decisions linger—leaving teams unsure which facts are current and confirmed.',
     insight: 'The "said-vs-confirmed" gap is where delivery breaks down. Keeping informal meeting notes in an unsaved silent context box and quarantining verbal claims in a Reported-vs-Confirmed queue prevents unverified chatter from corrupting canonical project state.',
     architecture: [
       'Silent Context & Query Boundary: Unsaved discussion box (localStorage) + Ask Sentinel Gemini 3.5 Flash planner act strictly on explicit user queries',
-      'Structured Relational Ledger: 11-table Supabase PostgreSQL schema separating memories (Active → Superseded), confirmed tasks, reported_updates, and project_state',
+      'Structured Relational Ledger & Entity Graph: 11-table Supabase PostgreSQL schema linking memories (Active → Superseded), assignee-tracked tasks, reported_updates, project_state, and confirmed document extractions (Services, Databases, APIs)',
       'Human-Confirmed Drift & Audit Graph: Surfaces said-vs-confirmed discrepancies and conflict cards on demand while logging immutable memory_events & memory_links',
     ],
     tradeoffs: 'Banned all autonomous unprompted channel notifications and silent state mutations in V1. Sentinel stays strictly query-driven and requires explicit human confirmation before consequential state updates.',
-    specDetails: '12-route full-stack Lovable app (FinTech App workspace, Ask Sentinel, Conflicts, Reported-vs-Confirmed, Timeline & embedded PM Case Study) + Notion PRD with 11-table schema, state transition matrices & pilot metrics.',
+    specDetails: '11-route full-stack Lovable app (Overview, Ask Sentinel, Memory, Commitments, Conflicts, State, Timeline, Documents, Integrations & embedded PM Case Study) + Notion PRD with 11-table schema, state transition matrices & pilot metrics.',
     diagramType: 'silent-listener',
     diagramData: {
       left: 'Silent Context (Unsaved Discussion)',
@@ -143,8 +143,8 @@ export const PROJECTS = [
       '2D Change Vector (Δs, CIS): 50-d Classical LSA topical drift paired with 5 deterministic constraint extractors (numbers, RFC-2119 modals, negations, persona roles, entities)',
       '11-View Live SemHash v4.1.0 Console (Vercel + FastAPI/SQLite): Hash & Mint, Files & Images, Semantic Diff, Documents, Namespaces, Benchmarks & Unit-Economics Telemetry',
     ],
-    tradeoffs: 'Rejected cloud LLM-as-a-judge checks ($0.01–$0.05/call + data egress), heavyweight MiniLM neural runtime dependencies, and autonomous LLM prompt self-fixing in V1; enforced local Classical LSA + deterministic CPU triage. All Stage 0 code fixes (MiniLM removed from runtime/UI, CORS ordering, /health & telemetry fixes) are verified locally across 186 pytest tests + Vite build (pending Render/Vercel deploy), while GitHub PR Action / CLI remain V1 targets.',
-    specDetails: '11-view live SemHash v4.1.0 console (sem-hash.vercel.app) + audited Notion PRD with ASTR North Star, 2,744-pair offline benchmarks (N=800 held-out test set), verified local Stage 0 LSA fixes (186 tests) & V1 PR A/B plan.',
+    tradeoffs: 'Rejected cloud LLM-as-a-judge checks ($0.01–$0.05/call + data egress), heavyweight MiniLM neural runtime dependencies, and autonomous LLM prompt self-fixing in V1; enforced local 50-d Classical LSA + deterministic CPU triage. All Stage 0 fixes (MiniLM removed from runtime & active selectors—static MiniLM tables remain in BenchmarksTab—CORS ordering, /health & telemetry fixes) are committed on origin/main (02c55f5; 186 test cases in tests/, though constraint_runner.py still calls removed minilm offline) while shrh diff --ci / GitHub PR Action remain V1 targets (local cli/semhash.py already ships).',
+    specDetails: '11-view SemHash v4.1.0 console (sem-hash.vercel.app) + Notion PRD with ASTR North Star, 2,744-pair offline benchmarks (N=800 held-out test set), verified local Stage 0 LSA fixes (186 test cases) & V1 PR A/B plan.',
     diagramType: 'triage-matrix',
     diagramData: {
       quadrants: [
@@ -176,7 +176,7 @@ export const PROJECTS = [
       'Lovable Cloud Persistence & Public /demo: TanStack Start SSR + Supabase PostgreSQL (profiles, forms, form_responses with strict RLS), zero-login /demo with clearly badged Simulated Demo Data, and funnel analytics',
     ],
     tradeoffs: 'Enforced the Critical Guardrail: dynamic flair must never increase friction faster than engagement (300–360ms CSS transitions, 160–320ms step-advance timing, deterministic $0 client tap rules vs. costly per-tap LLM calls). Kept AI deterministic in mockProvider and isolated partial drop-off persistence + live LLM/STT swap-in for V1.',
-    specDetails: 'Live TanStack Start + Supabase RLS prototype featuring zero-login /demo (Dream Japan Trip, AI Director sandbox, Simulated Demo Data funnel), 6 Form Worlds, 8 input types, Web Speech voice, and audited Notion PRD with QCR NSM & V1 A/B test plan.',
+    specDetails: '11-route TanStack Start + Supabase RLS prototype featuring zero-login /demo (Dream Japan Trip, AI Director sandbox, Simulated Demo Data funnel), /features, 6 Form Worlds, 8 input types, Web Speech voice, and audited Notion PRD with QCR NSM & V1 A/B test plan.',
     diagramType: 'reveal-flow',
     diagramData: {
       steps: [
@@ -205,16 +205,16 @@ export const PROJECTS = [
     architecture: [
       '3-Tier State Taxonomy (PES / LTM / Working): Canonicalizes Tier 1 Protected Execution State via RFC 8785 + SHA-256 while routing Tier 2 LTM updates through Sandbox → Evaluate → Commit',
       'Inline MCP Tool Gateway & Ephemeral Leases: Validates state hash and policy invariants before minting short-lived T_lease tokens (target <25ms P95 SLA; <3ms local Redis sidecar)',
-      '5-Screen Live SecOps Console (Vercel): Fleet Overview, Agent State & Sandbox (§11), Timeline & Diff, PROP-402 HITL Approvals, INC-2026-081 Quarantine & Forensic JSON Export',
+      '5-Screen Live SecOps Console (Client-Side Simulation · Vercel): Fleet Overview, Agent State & Sandbox (§11), Timeline & Diff, PROP-402 HITL Approvals, INC-2026-081 Quarantine & Forensic JSON Export',
     ],
-    tradeoffs: 'Sacrificed persistent IAM tokens and unconstrained autonomous self-modification to block indirect prompt injection and privilege escalation. Live Vercel audit flagged Stage 0 bugs (quarantine bypass on Test Normal Call, S102 timeline/DAG sync, non-hex x938e... hash, and mobile 390×844 dock occlusion); all Stage 0 fixes—including S100/S102 diff sync, Support S085-promoted KB diffs, and collapsible mobile controls—are now verified locally across desktop & mobile (0 console/network errors), awaiting Vercel redeploy.',
-    specDetails: '5-screen TrustState v2.0 SecOps Console (Vercel live prototype at trust-state-qnkc9zvwy-sun-6b0b.vercel.app; hardened Stage 0 v2.0 build verified locally awaiting redeploy) + audited Notion Cover & 17-section Child PRD (VPTE North Star, RFC 8785, Python enforcement gate & V1 LangGraph/MCP roadmap).',
+    tradeoffs: 'Sacrificed persistent IAM tokens and unconstrained autonomous self-modification to block indirect prompt injection and privilege escalation. Live Vercel audit flagged Stage 0 bugs (quarantine bypass on Test Normal Call, S102 timeline/DAG sync, non-hex x938e... hash, and mobile 390×844 dock occlusion); Stage 0 fixes—including S100/S102 diff sync, Support S085-promoted KB diffs, Simulated Demo badge, and collapsible mobile controls—are pushed to origin/main (c0a727d; browser-verified locally with 0 errors), while the immutable preview link (trust-state-qnkc9zvwy-sun-6b0b.vercel.app) awaits production redeploy and all console metrics/hashes run as client-side fixtures.',
+    specDetails: '5-screen TrustState v2.0 client-side SecOps simulation (preview URL trust-state-qnkc9zvwy-sun-6b0b.vercel.app; hardened Stage 0 c0a727d on GitHub awaiting production redeploy) + Notion Cover & 17-section PRD (VPTE North Star, RFC 8785, Python enforcement gate & V1 LangGraph/MCP roadmap).',
     diagramType: 'control-plane',
     diagramData: {
       steps: [
         { label: '01. State Proposal', desc: 'Agent Proposals S100 → S101' },
         { label: '02. Invariant Gate', desc: 'RFC 8785 + SHA-256 Commit' },
-        { label: '03. Lease Token', desc: 'Sub-3ms Ephemeral Lease' },
+        { label: '03. Lease Token', desc: 'Target <3ms Cache / <25ms SLA' },
         { label: '04. MCP Gateway', desc: 'Privileged Execution / Quarantine' }
       ]
     }
